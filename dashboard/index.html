@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCI Newsroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+/* VOICE work: an internal editorial desk, calm and exact
+   IDEA the institute's own newsroom proof sheet: brief on the left, galley proof on the right, a scorecard pinned above the proof
+   PICTURE the live score dial with SEO / AEO / GEO / Style bars, then the article proof set in the site's own type
+   COLOUR PCI brand: black and white grounds, gold #c09a3e as the single accent, dim stone #a9a294 for secondary text
+   TYPE Archivo for the desk, Literata for the proof, IBM Plex Mono for SQL only
+   LAYOUT laptop: brief column 400px + proof column; 720px: same two columns tightened; phone: brief, score, proof stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--raised:light-dark(#f7f5f0,#121212);--sunk:light-dark(#efece4,#0a0a0a);--ink:light-dark(#0b0b0b,#ffffff);--dim:light-dark(#6b6457,#a9a294);--line:light-dark(#0b0b0b22,#ffffff26);--firm:light-dark(#0b0b0b,#ffffff4d);--gold:light-dark(#8a6e2b,#c09a3e);--goldbg:light-dark(#c09a3e22,#c09a3e26);--ok:light-dark(#1f7a3a,#4cc76f);--warn:light-dark(#9a6400,#e3b341);--bad:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header.band{border-bottom:1px solid var(--line);padding-bottom:18px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+.top h1{font-size:clamp(32px,4vw,46px);font-weight:800}
+.top p{margin:6px 0 0;color:var(--dim);max-width:62ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap;color:var(--dim)}
+.pill b{font-weight:600;color:var(--ink)}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:6px;font-style:normal}
+.pill.on i{background:var(--ok)}.pill.off i{background:var(--bad)}
+nav.scroll{display:flex;gap:6px;margin-top:16px;overflow-x:auto}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:8px;font-weight:500;border:1px solid var(--line)}
+nav.scroll a:hover{border-color:var(--gold)}
+.desk{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+.panel{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:18px}
+.col{display:grid;gap:16px}
+.panel h2{font-size:22px;margin-bottom:12px}
+.panel h3{font-size:16px;margin:14px 0 8px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+label small{font-weight:400;color:var(--dim)}
+input,select,textarea{width:100%;font:16px/1.4 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--firm);border-radius:8px;padding:10px 12px}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--firm);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#000}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{min-height:34px;padding:0 12px;font-size:14px;font-weight:500;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topics{max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.topic{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 12px;min-height:0;background:none;font-weight:400}
+.topic:last-child{border-bottom:0}
+.topic strong{display:block;font-size:15px;line-height:1.3}
+.topic span{display:block;font-size:13px;color:var(--dim);margin-top:3px}
+.topic em{font-style:normal;color:var(--gold);font-size:13px;font-weight:600}
+.topic.sel{background:var(--goldbg)}
+.note{font-size:13px;color:var(--dim);margin:8px 0 0}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center}
+.dial{position:relative;width:clamp(120px,14vw,156px);aspect-ratio:1}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial b{font-size:clamp(36px,4.4vw,50px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.dial small{font-size:13px;color:var(--dim)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .5s}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.verdict{margin:10px 0 0;font-size:15px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -18px 16px;padding:0 18px}
+.tabs button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:44px;padding:0 12px;color:var(--dim)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.proof{font:17px/1.65 Literata,Georgia,serif;max-width:72ch}
+.proof h1{font:600 clamp(28px,3.4vw,40px)/1.1 Literata,Georgia,serif;margin:0 0 6px}
+.proof h2{font:600 24px/1.2 Literata,Georgia,serif;margin:28px 0 8px}
+.proof h3{font:600 19px/1.25 Literata,Georgia,serif;margin:22px 0 6px}
+.proof .meta{font:14px Archivo,sans-serif;color:var(--dim);margin-bottom:18px}
+.proof table{border-collapse:collapse;font:15px/1.4 Archivo,sans-serif;width:100%}
+.proof th,.proof td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.proof .faq dt{font-weight:600;margin-top:12px}.proof .faq dd{margin:4px 0 0}
+.proof .refs li{margin-bottom:6px;font-size:15px}
+.hl{background:var(--bad);color:#fff;border-radius:3px;padding:0 2px}
+.sitep p{margin:0 0 1em}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.checks li small{display:block;color:var(--dim);font-size:13px}
+.ic{font-weight:800;text-align:center}
+.ic.p{color:var(--ok)}.ic.w{color:var(--warn)}.ic.f{color:var(--bad)}
+.grp{font-weight:700;margin:16px 0 4px;font-size:15px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);margin-bottom:10px}
+.card p{margin:4px 0 0;white-space:pre-wrap}
+.card .lbl{font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card .lbl button{min-height:32px;font-size:13px;padding:0 10px}
+.serp{font-family:Arial,sans-serif}.serp .u{font-size:13px;color:var(--dim)}.serp .h{font-size:19px;color:light-dark(#1a0dab,#8ab4f8);margin:2px 0}.serp .d{font-size:14px}
+pre{overflow-x:auto;background:var(--sunk);border-radius:8px;padding:12px;font:13px/1.5 'IBM Plex Mono',monospace;max-height:260px;margin:8px 0 0}
+.fact{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:400;margin:0}
+.fact input{width:22px;height:22px;flex:none;margin-top:2px}
+.confirm{border:2px solid var(--gold);border-radius:10px;padding:14px;margin-top:14px;background:var(--goldbg)}
+.status{margin-top:10px;font-size:15px}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+.busy{display:flex;align-items:center;gap:12px;padding:30px 0;color:var(--dim)}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.bar .t i{transition:none}}
+.lib{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px)}
+table.list{width:100%;border-collapse:collapse;font-size:15px}
+table.list th{text-align:left;font-size:13px;color:var(--dim);font-weight:500;border-bottom:1px solid var(--firm);padding:6px 8px}
+table.list td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+table.list td.n{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--dim)}
+table.list button{min-height:34px;font-size:13px;padding:0 10px}
+.empty{color:var(--dim);font-size:15px;padding:12px 0}
+.scroll{overflow-x:auto}
+.sample{font-size:13px;color:var(--gold);margin:0 0 10px}
+footer.band{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+@media(min-width:1000px){.desk>.col:first-child{position:sticky;top:12px}}
+@media(max-width:860px){.desk,.lib{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.score{grid-template-columns:minmax(0,1fr);justify-items:center}.bars{width:100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--dim)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>PCI Newsroom</h1>
+      <p>Pick a subject, brief Claude, check the SEO, AEO and GEO score, then publish to the News section of polytechniccyber.institute.</p>
+    </div>
+    <div class="pills" aria-live="polite">
+      <span class="pill" id="pClaude"><i></i><b>Claude</b> checking</span>
+      <span class="pill" id="pLov"><i></i><b>Lovable</b> not loaded</span>
+      <span class="pill" id="pDb"><i></i><b>Drafts</b> checking</span>
+    </div>
+  </div>
+  <nav class="scroll" aria-label="Sections"><a href="#write">Write</a><a href="#score">Score</a><a href="#publish-panel">Publish</a><a href="#library">Library</a></nav>
+</div></header>
+
+<main class="band" id="write"><div class="wrap desk">
+  <div class="col">
+    <section class="panel" aria-labelledby="hSub">
+      <h2 id="hSub">Subject</h2>
+      <div class="chips" id="pillars" role="group" aria-label="Filter topics by theme"></div>
+      <div class="topics" id="topics" role="list"></div>
+      <div class="btns"><button id="btnIdeas" type="button">Suggest 6 new subjects</button></div>
+      <p class="note" id="ideasNote">Suggestions avoid the 33 items already on News.</p>
+    </section>
+    <form class="panel" id="brief" aria-labelledby="hBrief">
+      <h2 id="hBrief">Brief</h2>
+      <label for="fTopic">Topic or research question</label>
+      <textarea id="fTopic" rows="2" required></textarea>
+      <label for="fAngle">Angle <small>what the reader should take away</small></label>
+      <textarea id="fAngle" rows="2"></textarea>
+      <label for="fAud">Target audience</label>
+      <input id="fAud">
+      <label for="fKw">Main keywords <small>3 to 5, comma separated, first is primary</small></label>
+      <input id="fKw">
+      <div class="row2">
+        <div><label for="fLen">Length (words)</label><input id="fLen" type="number" min="400" max="2500" step="100" value="1000"></div>
+        <div><label for="fLang">Language</label><select id="fLang"><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></div>
+      </div>
+      <label for="fFacts">Facts and sources to use <small>optional, pasted notes or links</small></label>
+      <textarea id="fFacts" rows="3" placeholder="e.g. Regulation (EU) 2024/1689, Article 4; ENISA Threat Landscape 2025"></textarea>
+      <label for="fCta">Call to action points to</label>
+      <select id="fCta">
+        <option value="/education">Course catalogue (/education)</option>
+        <option value="/ai-engineering">EAAIE programme (/ai-engineering)</option>
+        <option value="/ai-engineering/lab">Free EAAIE virtual lab</option>
+        <option value="/immersive-workshops">Immersive workshops</option>
+        <option value="/research">Research lab (PCRL)</option>
+        <option value="/pricing">Pricing</option>
+      </select>
+      <div class="btns">
+        <button class="primary" id="btnGen" type="submit">Write article</button>
+        <button id="btnStop" type="button" hidden>Stop</button>
+      </div>
+      <p class="note" id="genNote">Claude writes with the academic-social-media-writer rules: human style, APA 7, question headings, FAQ, hook and CTA.</p>
+    </form>
+  </div>
+
+  <div class="col">
+    <section class="panel" id="score" aria-labelledby="hScore">
+      <div class="score">
+        <div class="dial" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--sunk)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+          <div><b id="total">0</b><small>of 100</small></div>
+        </div>
+        <div>
+          <h2 id="hScore" style="margin-bottom:10px">Search readiness</h2>
+          <div class="bars" id="bars"></div>
+          <p class="verdict" id="verdict"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Article">
+      <p class="sample" id="sampleNote">Sample draft, not published. Write an article to replace it.</p>
+      <div class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-t="proof" aria-selected="true">Proof</button>
+        <button role="tab" data-t="site">As on site</button>
+        <button role="tab" data-t="social">Social &amp; search</button>
+        <button role="tab" data-t="checks">Checks</button>
+        <button role="tab" data-t="edit">Edit</button>
+        <button role="tab" data-t="publish" id="publish-panel">Publish</button>
+      </div>
+      <div id="view"></div>
+      <div id="refineBox">
+        <label for="fRefine">Ask for a change</label>
+        <textarea id="fRefine" rows="2" placeholder="e.g. Shorter intro, add a table comparing NIS2 and DORA, warmer CTA"></textarea>
+        <div class="btns"><button id="btnRefine" type="button">Revise</button><button id="btnUndo" type="button" disabled>Undo</button><button id="btnSave" type="button">Save draft</button></div>
+        <p class="status" id="saveNote" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</div></main>
+
+<section class="band" id="library" aria-labelledby="hLib"><div class="wrap">
+  <h2 id="hLib" style="font-size:32px;margin-bottom:16px">Library</h2>
+  <div class="lib">
+    <div class="panel"><h3 style="margin-top:0">Drafts</h3><div class="scroll" id="drafts"><p class="empty">Loading drafts…</p></div></div>
+    <div class="panel"><h3 style="margin-top:0">Live on News</h3><div class="btns" style="margin-top:0"><button id="btnLive" type="button">Load live posts</button></div><div class="scroll" id="live"><p class="empty">Uses your Lovable connector to read the site's posts table.</p></div></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Internal tool of the Polytechnic Cyber Institute a.s.b.l. Articles go live at polytechniccyber.institute/blog/&lt;slug&gt; and appear on /news. Publishing inserts one row into the site's posts table through your Lovable connector, only after you confirm.</div></footer>
+
+<script>
+{
+const PROJECT = "ead7bfe2-2a31-428d-9bce-444afb18f6ea";
+const SITE = "https://polytechniccyber.institute";
+const EXISTING = ["International Volunteer Day 2026: Every Contribution Matters","PCRL Cyber Range","binscope","Cybersecurity Month 2026: Turn Awareness into Lasting Expertise","Comprehensive Cybersecurity Training Programs","Regulation-anchored competency engineering (RACE)","Quantum Coaching Architecture","The Role of Round-the-Clock IT Support","What Makes a Cyber School Unique?","Master Your Skills with Cybersecurity Training","Unlock Success with Flexible Tech Education","Space systems and critical infrastructure, Berlin","Advantages of Polytechnic Cyber Schools Online","Inside the School of Information Technology","TinyLlama-1.1B-Chat-v1.0 Abliterated","Flexible Learning with Online Cyber Schools","Understanding Online Cyber School Systems","Discover the Advantages of Cyber Schooling","How can the Polytechnic Cyber Institute prepare you for 2026?","Cybersecurity Training Essentials","Choosing the Right IT Education Programs","Why Choose a School of Information Technology?","Discover. Create. Celebrate. (Vibe Coding Training Program)","Discover the Benefits of Cyber Schools","Advantages of Polytechnic Online Cyber Schools","Top Answers to Common Online Education Questions","Multi-objective optimal 4-phase RPL routing technique"];
+const LINKS = [["/education","Course catalogue: four schools (SITDI, SADVATECH, SGCE, PCI PRO)"],["/ai-engineering","Evidence-led Applied AI Engineering (EAAIE) programme, NOVAXIS framework"],["/ai-engineering/lab","Free in-browser EAAIE virtual lab: Should this be AI at all?"],["/ai-engineering/practicum-i","AI Engineering Practicum I: secure and responsible AI workflows (in preparation)"],["/immersive-workshops","Immersive workshops: VANGUARD and The Meta Xperience"],["/research","PCRL research lab: publications and software releases"],["/research/cyber-range","PCRL Cyber Range: open-source blue/red team lab"],["/research/binscope","binscope: binary triage and reverse engineering orchestrator"],["/pricing","Course prices"],["/about","About PCI and its founders"],["/news","News"]];
+const BANNED = ["delve","intricate","nuance","realm","moreover","catalyst","comprehensive","significant","enhance","crucial","vital","ever-evolving","tapestry","unlock the power","revolutionize","revolutionise","game-changer","game changer","unparalleled","it is important to note","furthermore","consequently","subsequently","in today's digital","seamless","leverage","navigate the","paramount","außerdem","darüber hinaus","entscheidend","bahnbrechend","de plus","crucial","essentiel","incontournable","en outre"];
+const TOPICS = [
+ {p:"Regulation",t:"AI literacy under the EU AI Act: what Article 4 asks of your team",a:"Article 4 has applied since 2 February 2025. Explain what 'sufficient AI literacy' means in practice and how to train staff for it.",u:"Managers, HR and compliance leads in Luxembourg",k:"AI literacy, EU AI Act Article 4, AI training, Luxembourg",cta:"/ai-engineering"},
+ {p:"Regulation",t:"NIS2 for Luxembourg organisations: training duties for management bodies",a:"NIS2 makes management bodies follow cybersecurity training. Explain who is in scope and what good training looks like.",u:"Board members and executives",k:"NIS2 Luxembourg, management training, cybersecurity governance, NIS2 compliance",cta:"/education"},
+ {p:"Regulation",t:"DORA in practice: the skills Luxembourg's financial sector still lacks",a:"DORA has applied since 17 January 2025. Map its five pillars to concrete skills and roles.",u:"Risk, IT and compliance staff in banks, funds and insurers",k:"DORA, digital operational resilience, ICT risk, Luxembourg financial sector",cta:"/education"},
+ {p:"Regulation",t:"Cyber Resilience Act reporting: what manufacturers must do from September 2026",a:"CRA vulnerability and incident reporting obligations apply from 11 September 2026. Plain-language checklist.",u:"Product teams and software vendors",k:"Cyber Resilience Act, CRA reporting, vulnerability disclosure, ENISA",cta:"/education"},
+ {p:"Regulation",t:"Post-quantum cryptography: where should an organisation start?",a:"The EU coordinated roadmap asks member states to start the transition by the end of 2026. Explain inventory, crypto-agility and first steps.",u:"IT leaders and security architects",k:"post-quantum cryptography, PQC migration, crypto-agility, quantum readiness",cta:"/education"},
+ {p:"AI engineering",t:"Should this be AI at all? A decision test before you build",a:"Most AI projects fail before the model: the question was wrong. Walk through a decision test and link to the free lab.",u:"Product owners, analysts, beginners",k:"AI use case evaluation, evidence-led AI, AI project failure, EAAIE",cta:"/ai-engineering/lab"},
+ {p:"AI engineering",t:"Decide, Prove, Operate, Defend: evidence-led AI engineering explained",a:"Introduce the four stages of the NOVAXIS-based EAAIE curriculum as a way to think about trustworthy AI.",u:"Engineers and technical managers",k:"evidence-led AI engineering, NOVAXIS framework, trustworthy AI, AI engineering course",cta:"/ai-engineering"},
+ {p:"AI engineering",t:"Prompt injection and AI agents: security basics every team needs",a:"Agents that read email or browse can be hijacked by text. Explain the attack and layered defences.",u:"Developers and security teams",k:"prompt injection, AI agent security, LLM security, OWASP LLM Top 10",cta:"/ai-engineering/practicum-i"},
+ {p:"AI engineering",t:"Vibe coding safely: how to review AI-written code before it ships",a:"AI assistants speed up coding but also ship flaws. A review routine for beginners.",u:"Beginner coders and makers",k:"vibe coding, AI-generated code security, code review, secure coding",cta:"/education"},
+ {p:"Security practice",t:"Inside a cyber range: how blue and red teams train together",a:"Use PCRL Cyber Range, PCI's open-source lab, to explain what a cyber range is and why hands-on drills beat slides.",u:"Students and SOC analysts",k:"cyber range, blue team training, red team, hands-on cybersecurity",cta:"/research/cyber-range"},
+ {p:"Security practice",t:"Binary triage for beginners: what binscope automates",a:"Explain first-look malware and binary triage, and where PCI's binscope orchestrator fits.",u:"Junior analysts and reverse-engineering learners",k:"binary triage, reverse engineering, malware analysis, binscope",cta:"/research/binscope"},
+ {p:"Security practice",t:"Deepfake voice fraud: training staff to verify before they pay",a:"Voice-cloned CEO calls are a growing payment-fraud method. Give a simple verification routine.",u:"Finance teams and SMEs",k:"deepfake fraud, voice cloning, CEO fraud, security awareness training",cta:"/education"},
+ {p:"Careers",t:"The European Cybersecurity Skills Framework: 12 roles and how to train for them",a:"ENISA's ECSF defines 12 role profiles. Help readers find theirs and the courses that match.",u:"Career changers and HR",k:"European Cybersecurity Skills Framework, ECSF roles, cybersecurity careers, ENISA",cta:"/education"},
+ {p:"Careers",t:"Switching into cybersecurity without a degree",a:"PCI has no entrance exam and no prerequisites. A realistic path from zero to a first role.",u:"Adults changing careers",k:"cybersecurity career change, no degree, online cybersecurity course, Luxembourg",cta:"/education"},
+ {p:"Luxembourg",t:"Space systems are critical infrastructure: why Luxembourg should care about space cybersecurity",a:"Build on PCI's Berlin space-security talk: satellites, ground stations and the threats against them.",u:"Policy makers and engineers",k:"space cybersecurity, satellite security, critical infrastructure, Luxembourg space sector",cta:"/research"},
+ {p:"Luxembourg",t:"Cybersecurity for Luxembourg SMEs: a 30-day starter plan",a:"Small firms lack time, not will. Four weeks of concrete steps and free national resources.",u:"SME owners",k:"SME cybersecurity, Luxembourg SMEs, cyber hygiene, small business security",cta:"/education"},
+ {p:"Research",t:"From regulation to competencies: how the RACE method builds training",a:"Explain regulation-anchored competency engineering in plain words and why it matters for compliance training.",u:"Training designers and compliance leads",k:"competency engineering, regulation-based training, RACE method, compliance training",cta:"/research"},
+ {p:"Calendar",t:"Data Protection Day 2027 (28 January): five privacy habits that stick",a:"A practical, evidence-based piece for the annual Data Protection Day.",u:"General public",k:"Data Protection Day, privacy habits, GDPR, personal data",cta:"/education"},
+ {p:"Calendar",t:"Safer Internet Day 2027 (9 February): teaching teenagers to question AI",a:"How parents and teachers can build AI scepticism and online safety skills.",u:"Parents and teachers",k:"Safer Internet Day, AI literacy for teens, online safety, digital skills",cta:"/education"}
+];
+const SAMPLE = {title:"AI literacy under the EU AI Act: what Article 4 asks of your team",meta_title:"AI literacy and EU AI Act Article 4: a team guide",meta_description:"Article 4 of the EU AI Act asks organisations to build AI literacy in their staff. What it means, who it covers and how to train for it in Luxembourg.",slug:"ai-literacy-eu-ai-act-article-4",hook:"Your team already uses AI. Does it know when not to trust it? Since February 2025, the EU expects you to make sure it does.",linkedin_post:"Your team already uses AI. Does it know when not to trust it?\n\nArticle 4 of the EU AI Act asks every provider and deployer to build AI literacy in their staff. No certificate is named. No hour count either. So what counts?\n\nWe wrote a plain guide for managers in Luxembourg. Link in comments.\n\nWhat does AI literacy look like in your organisation today?",short_post:"Article 4 of the EU AI Act: what 'AI literacy' really asks of your team, in plain words.",body:"Article 4 of the EU AI Act asks companies that build or use AI to make sure their staff understand it well enough to use it safely. The rule has applied since 2 February 2025. It names no exam and no hour count, so each organisation has to decide what sufficient means for its own people.\n\n## What does Article 4 of the EU AI Act require?\n\nArticle 4 requires providers and deployers of AI systems to take measures so that their staff, and others using AI on their behalf, have a sufficient level of AI literacy. The level depends on their technical knowledge, their role and the context in which the AI system is used.\n\nAI literacy here means three things. People know what the system can do. They know where it fails. And they know the rights and risks of the people affected by its output.\n\n## Who needs AI literacy training?\n\nAnyone who operates or relies on an AI system at work needs some training, but not the same training. A recruiter screening CVs with an AI tool needs different knowledge from a developer who fine-tunes a model.\n\n| Role | What they need to know |\n| --- | --- |\n| Everyday user | Limits, errors, when to check a human source |\n| Decision maker | Risks to people affected, escalation, documentation |\n| Technical staff | Evaluation, bias testing, logging, security |\n\n## How can you build AI literacy in practice?\n\n1. List the AI systems your teams use.\n2. Group staff by role and risk.\n3. Train each group on real examples from its own work.\n4. Keep a short record of who learned what.\n\nThe [free EAAIE virtual lab](/ai-engineering/lab) starts with one question: should this be AI at all? Our [AI engineering programme](/ai-engineering) goes further for technical teams.\n\nHow does your organisation decide what counts as sufficient AI literacy? Tell us in the comments.",faq:[{q:"When did Article 4 of the AI Act start to apply?",a:"On 2 February 2025, together with the bans on prohibited AI practices."},{q:"Does Article 4 require a certificate?",a:"No. It asks for measures that ensure sufficient AI literacy, and leaves the form to each organisation."},{q:"Does it apply to small companies?",a:"Yes. It applies to all providers and deployers of AI systems, whatever their size."}],references:["European Parliament & Council of the European Union. (2024). Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). Official Journal of the European Union, L, 2024/1689."],fact_check:[{claim:"Article 4 applies from 2 February 2025",source:"Regulation (EU) 2024/1689, Article 113"},{claim:"Article 4 covers providers and deployers and their staff",source:"Regulation (EU) 2024/1689, Article 4"}],keywords:["AI literacy","EU AI Act Article 4","AI training","Luxembourg"],minutes_to_read:4};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words = s => (String(s||"").match(/[\p{L}\p{N}'’-]+/gu) || []).length;
+const slugify = s => String(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,75).replace(/-+$/,"");
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let art = structuredClone(SAMPLE), isSample = true, history = [], tab = "proof", pillar = "All", selTopic = 0, draftId = null, checked = {}, liveSlugs = null, pub = null, busyCtl = null;
+let sample = null, db = null, mcp = null, uid = null, extraTopics = [];
+
+/* ---------- topics ---------- */
+const allTopics = () => [...extraTopics, ...TOPICS];
+function renderPillars(){
+  const ps = ["All", ...new Set(allTopics().map(t=>t.p))];
+  $("#pillars").innerHTML = ps.map(p=>`<button type="button" class="chip" aria-pressed="${p===pillar}" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+}
+function renderTopics(){
+  const list = allTopics().map((t,i)=>({...t,i})).filter(t=>pillar==="All"||t.p===pillar);
+  $("#topics").innerHTML = list.map(t=>`<button type="button" role="listitem" class="topic${t.i===selTopic?" sel":""}" data-i="${t.i}"><em>${esc(t.p)}${t.isNew?" · new":""}</em><strong>${esc(t.t)}</strong><span>${esc(t.a)}</span></button>`).join("");
+}
+function useTopic(i){
+  const t = allTopics()[i]; if(!t) return; selTopic = i;
+  $("#fTopic").value = t.t; $("#fAngle").value = t.a; $("#fAud").value = t.u; $("#fKw").value = t.k;
+  if(t.cta) $("#fCta").value = t.cta;
+  renderTopics(); saveBrief();
+}
+$("#pillars").addEventListener("click", e=>{const b=e.target.closest("[data-p]"); if(!b) return; pillar=b.dataset.p; renderPillars(); renderTopics();});
+$("#topics").addEventListener("click", e=>{const b=e.target.closest("[data-i]"); if(b) useTopic(+b.dataset.i);});
+
+/* ---------- brief ---------- */
+const brief = () => ({topic:$("#fTopic").value.trim(),angle:$("#fAngle").value.trim(),audience:$("#fAud").value.trim(),keywords:$("#fKw").value.split(",").map(s=>s.trim()).filter(Boolean),length:+$("#fLen").value||1000,lang:$("#fLang").value,facts:$("#fFacts").value.trim(),cta:$("#fCta").value});
+function setBrief(b){ if(!b) return; $("#fTopic").value=b.topic||""; $("#fAngle").value=b.angle||""; $("#fAud").value=b.audience||""; $("#fKw").value=(b.keywords||[]).join(", "); $("#fLen").value=b.length||1000; $("#fLang").value=b.lang||"en"; $("#fFacts").value=b.facts||""; $("#fCta").value=b.cta||"/education"; }
+function saveBrief(){ store.set("pci-brief", brief()); }
+$("#brief").addEventListener("input", saveBrief);
+
+/* ---------- markdown subset ---------- */
+function inline(s){
+  return esc(s).replace(/\[([^\]]+)\]\(((?:https:\/\/|\/)[^)\s]*)\)/g,(m,t,u)=>`<a href="${u.startsWith("/")?SITE+u:u}" target="_blank" rel="noopener">${t}</a>`);
+}
+function blocks(md){ return String(md||"").replace(/\r/g,"").split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean); }
+function mdToHtml(md){
+  return blocks(md).map(b=>{
+    if(/^###\s/.test(b)) return `<h3>${inline(b.replace(/^###\s+/,""))}</h3>`;
+    if(/^##\s/.test(b)) return `<h2>${inline(b.replace(/^##\s+/,""))}</h2>`;
+    const lines = b.split("\n");
+    if(lines.every(l=>/^\s*[-*]\s+/.test(l))) return `<ul>${lines.map(l=>`<li>${inline(l.replace(/^\s*[-*]\s+/,""))}</li>`).join("")}</ul>`;
+    if(lines.every(l=>/^\s*\d+[.)]\s+/.test(l))) return `<ol>${lines.map(l=>`<li>${inline(l.replace(/^\s*\d+[.)]\s+/,""))}</li>`).join("")}</ol>`;
+    if(lines.length>1 && lines.every(l=>/^\s*\|/.test(l))){
+      const rows = lines.filter(l=>!/^\s*\|?\s*:?-{2,}/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+      return `<div class="scroll"><table><thead><tr>${rows[0].map(c=>`<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+    return `<p>${inline(b).replace(/\n/g," ")}</p>`;
+  }).join("");
+}
+const plainInline = s => String(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g,"$1").replace(/\*\*([^*]+)\*\*/g,"$1");
+function siteBody(a){
+  const out = [];
+  for(const b of blocks(a.body)){
+    const lines = b.split("\n");
+    if(/^#{2,3}\s/.test(b)) out.push(plainInline(b.replace(/^#+\s+/,"")));
+    else if(lines.every(l=>/^\s*[-*]\s+/.test(l))) lines.forEach(l=>out.push("• "+plainInline(l.replace(/^\s*[-*]\s+/,""))));
+    else if(lines.every(l=>/^\s*\d+[.)]\s+/.test(l))) lines.forEach(l=>out.push(plainInline(l.trim())));
+    else if(lines.length>1 && lines.every(l=>/^\s*\|/.test(l))){
+      const rows = lines.filter(l=>!/^\s*\|?\s*:?-{2,}/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,"").split("|").map(c=>plainInline(c.trim())));
+      rows.slice(1).forEach(r=>out.push(r.map((c,i)=>i===0?c+":":c).join(" ")));
+    } else out.push(plainInline(lines.join(" ")));
+  }
+  if(a.faq?.length){ out.push("Frequently asked questions"); a.faq.forEach(f=>{out.push(f.q); out.push(f.a);}); }
+  if(a.references?.length){ out.push("References"); a.references.forEach(r=>out.push(r)); }
+  return out.join("\n\n");
+}
+
+/* ---------- analysis ---------- */
+function analyse(a, b){
+  const body = String(a.body||""), bl = blocks(body);
+  const text = bl.filter(x=>!/^\s*\|/.test(x)).map(x=>plainInline(x.replace(/^#+\s+/,""))).join("\n");
+  const all = [a.title,a.meta_title,a.meta_description,text,...(a.faq||[]).flatMap(f=>[f.q,f.a])].join(" ").toLowerCase();
+  const wc = words(text), target = b.length||1000;
+  const kws = (a.keywords?.length?a.keywords:b.keywords).map(k=>k.toLowerCase());
+  const pk = kws[0]||"";
+  const first100 = text.split(/\s+/).slice(0,100).join(" ").toLowerCase();
+  const heads = bl.map((x,i)=>({x,i})).filter(o=>/^#{2,3}\s/.test(o.x));
+  const qh = heads.filter(o=>/\?\s*$/.test(o.x));
+  const answered = qh.filter(o=>{const n=bl[o.i+1]; if(!n||/^#|^\s*[-*\d|]/.test(n)) return false; const w=words(plainInline(n)); return w>=15&&w<=80;});
+  const links = (body.match(/\]\((\/[^)\s]*|https:\/\/polytechniccyber\.institute[^)\s]*)\)/g)||[]).length;
+  const hasStruct = bl.some(x=>/^\s*\|/.test(x)) || bl.some(x=>x.split("\n").every(l=>/^\s*(\d+[.)]|[-*])\s+/.test(l)));
+  const sents = text.split(/(?<=[.!?])\s+/).map(s=>words(s)).filter(n=>n>0);
+  const avg = sents.reduce((s,n)=>s+n,0)/(sents.length||1);
+  const sd = Math.sqrt(sents.reduce((s,n)=>s+(n-avg)**2,0)/(sents.length||1));
+  const longP = bl.filter(x=>!/^#|^\s*\|/.test(x)&&words(x)>110).length;
+  const hits = [...new Set(BANNED.filter(w=>new RegExp(`\\b${w.replace(/[-]/g,"[- ]")}`,"i").test(all)))];
+  const passive = (text.match(/\b(is|are|was|were|be|been|being)\s+\w+(ed|en)\b/gi)||[]).length;
+  const nums = (text.match(/\b\d[\d.,]*\b/g)||[]).length;
+  const lastP = bl.filter(x=>!/^#/.test(x)).slice(-1)[0]||"";
+  const facts = a.fact_check||[], factsDone = facts.filter((_,i)=>checked[i]).length;
+  const mt=(a.meta_title||"").length, md=(a.meta_description||"").length, faqN=(a.faq||[]).length;
+  const r = (g,label,s,detail)=>({g,label,s,detail});
+  const c = [
+    r("SEO","Meta title 30–60 characters", mt>=30&&mt<=60?2:mt>=20&&mt<=70?1:0, `${mt} characters`),
+    r("SEO","Meta description 120–160 characters", md>=120&&md<=160?2:md>=90&&md<=175?1:0, `${md} characters`),
+    r("SEO","Primary keyword in title", pk&&(a.title+" "+a.meta_title).toLowerCase().includes(pk)?2:0, pk?`“${pk}”`:"No keyword set"),
+    r("SEO","Primary keyword in first 100 words", pk&&first100.includes(pk)?2:0, "Search engines weight the opening"),
+    r("SEO","Clean, short slug", /^[a-z0-9]+(-[a-z0-9]+)*$/.test(a.slug||"")&&(a.slug||"").length<=75?2:0, a.slug||"missing"),
+    r("SEO","Length near target", Math.abs(wc-target)<=target*.2?2:Math.abs(wc-target)<=target*.4?1:0, `${wc} words, target ${target}`),
+    r("SEO","2+ internal links to PCI pages", links>=2?2:links?1:0, `${links} found`),
+    r("AEO","2+ headings phrased as questions", qh.length>=2?2:qh.length?1:0, `${qh.length} question headings`),
+    r("AEO","Question headings answered right below", qh.length&&answered.length===qh.length?2:answered.length?1:0, `${answered.length} of ${qh.length} open with a 15–80 word answer`),
+    r("AEO","FAQ with 3–5 questions", faqN>=3&&faqN<=5?2:faqN?1:0, `${faqN} questions`),
+    r("AEO","Table or numbered list", hasStruct?2:0, "Answer engines lift lists and tables"),
+    r("AEO","Answer-first opening", bl[0]&&!/^#/.test(bl[0])&&words(bl[0])>=25&&words(bl[0])<=90?2:1, `${words(bl[0]||"")} words in the opening paragraph`),
+    r("GEO","3+ references (APA 7)", (a.references||[]).length>=3?2:(a.references||[]).length?1:0, `${(a.references||[]).length} references`),
+    r("GEO","Concrete figures and dates", nums>=4?2:nums>=2?1:0, `${nums} numbers in the text`),
+    r("GEO","Names the institute and Luxembourg", /polytechnic cyber institute|\bpci\b/.test(all)&&/luxemb/.test(all)?2:1, "Entities help generative engines attribute"),
+    r("GEO","Fact-check list ticked", facts.length?(factsDone===facts.length?2:0):1, facts.length?`${factsDone} of ${facts.length} claims verified`:"No claims listed"),
+    r("Style","No banned AI-slop words", hits.length?0:2, hits.length?hits.join(", "):"Clean"),
+    r("Style","No bold emphasis", /\*\*/.test(body)?0:2, "The rules ban ** in the body"),
+    r("Style","Varied sentence rhythm", sd>=6&&avg<=22?2:sd>=4?1:0, `average ${avg.toFixed(1)} words, spread ${sd.toFixed(1)}`),
+    r("Style","One idea per paragraph", longP?0:2, longP?`${longP} paragraphs over 110 words`:"All paragraphs short"),
+    r("Style","Mostly active voice", passive/(sents.length||1)<=.12?2:1, `${passive} likely passive forms`),
+    r("Style","Hook and discussion CTA", a.hook&&/\?\s*["”]?$/.test(lastP.trim())?2:a.hook?1:0, "Closing paragraph should ask a question")
+  ];
+  const groups = ["SEO","AEO","GEO","Style"].map(g=>{const xs=c.filter(x=>x.g===g); return [g, Math.round(100*xs.reduce((s,x)=>s+x.s,0)/(2*xs.length))];});
+  const total = Math.round(groups.reduce((s,[,v])=>s+v,0)/groups.length);
+  return {c, groups, total, hits, wc, facts, factsDone};
+}
+
+/* ---------- render ---------- */
+function renderScore(){
+  const A = analyse(art, brief());
+  $("#total").textContent = A.total;
+  $("#arc").style.strokeDashoffset = (326.7*(1-A.total/100)).toFixed(1);
+  $("#bars").innerHTML = A.groups.map(([g,v])=>`<div class="bar"><span>${g}</span><span class="t"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("");
+  const fails = A.c.filter(x=>x.s===0);
+  $("#verdict").textContent = A.total>=85&&!fails.length ? "Ready to publish once the facts are verified." : fails.length ? `Fix first: ${fails.slice(0,3).map(f=>f.label.toLowerCase()).join("; ")}.` : "Good. A few checks can still improve.";
+  return A;
+}
+function hlBanned(html, hits){
+  if(!hits.length) return html;
+  const re = new RegExp(`(?<![<\\w/])(${hits.map(h=>h.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/-/g,"[- ]")).join("|")})`,"gi");
+  return html.split(/(<[^>]+>)/).map(p=>p.startsWith("<")?p:p.replace(re,'<mark class="hl">$1</mark>')).join("");
+}
+function render(){
+  const A = renderScore();
+  $("#sampleNote").hidden = !isSample;
+  document.querySelectorAll("#tabs [data-t]").forEach(b=>b.setAttribute("aria-selected", b.dataset.t===tab));
+  $("#refineBox").hidden = tab==="publish";
+  const v = $("#view");
+  if(tab==="proof"){
+    v.innerHTML = `<article class="proof"><h1>${esc(art.title)}</h1><div class="meta">${A.wc} words · ${esc(art.minutes_to_read||Math.max(1,Math.round(A.wc/220)))} min read · ${esc((art.keywords||[]).join(", "))}</div>${hlBanned(mdToHtml(art.body),A.hits)}${art.faq?.length?`<h2>Frequently asked questions</h2><dl class="faq">${art.faq.map(f=>`<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl>`:""}${art.references?.length?`<h2>References</h2><ol class="refs">${art.references.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}</article>`;
+  } else if(tab==="site"){
+    v.innerHTML = `<p class="note" style="margin-top:0">The site prints the body as plain paragraphs. Headings become their own lines, tables become rows of text, and links show their words only.</p><article class="proof sitep"><h1>${esc(art.title)}</h1>${blocks(siteBody(art)).map(p=>`<p>${esc(p)}</p>`).join("")}</article>`;
+  } else if(tab==="social"){
+    const card=(l,t,k)=>`<div class="card"><div class="lbl"><span>${l}</span><button type="button" data-copy="${k}">Copy</button></div><p>${esc(t)}</p></div>`;
+    v.innerHTML = `<h3 style="margin-top:0">Google result preview</h3><div class="card serp"><div class="u">polytechniccyber.institute › blog › ${esc(art.slug)}</div><div class="h">${esc(art.meta_title)}</div><div class="d">${esc(art.meta_description)}</div></div><p class="note">The site uses the post title and excerpt for &lt;title&gt; and meta description. Publishing sends the meta description as the excerpt.</p><h3>Social</h3>${card("Hook",art.hook,"hook")}${card("LinkedIn post",art.linkedin_post,"linkedin_post")}${card("Short post (X, Bluesky, Instagram caption)",art.short_post,"short_post")}`;
+  } else if(tab==="checks"){
+    v.innerHTML = ["SEO","AEO","GEO","Style"].map(g=>`<div class="grp">${g}</div><ul class="checks">${A.c.filter(x=>x.g===g).map(x=>`<li><span class="ic ${["f","w","p"][x.s]}" aria-label="${["fail","partial","pass"][x.s]}">${["✕","!","✓"][x.s]}</span><span>${esc(x.label)}<small>${esc(x.detail)}</small></span></li>`).join("")}</ul>`).join("") +
+      `<div class="grp">Claims to verify before publishing</div>${A.facts.length?A.facts.map((f,i)=>`<label class="fact"><input type="checkbox" data-fact="${i}" ${checked[i]?"checked":""}><span>${esc(f.claim)}<small style="display:block;color:var(--dim)">Check: ${esc(f.source)}</small></span></label>`).join(""):`<p class="empty">No claims listed.</p>`}`;
+  } else if(tab==="edit"){
+    v.innerHTML = `<label for="eTitle" style="margin-top:0">Title (H1)</label><input id="eTitle" value="${esc(art.title)}"><label for="eBody">Body <small>## for headings, - or 1. for lists, | for tables, [text](/path) for links</small></label><textarea id="eBody" rows="18" style="font:14px/1.5 'IBM Plex Mono',monospace">${esc(art.body)}</textarea><label for="eFaq">FAQ <small>one per line: question | answer</small></label><textarea id="eFaq" rows="5">${esc((art.faq||[]).map(f=>f.q+" | "+f.a).join("\n"))}</textarea><label for="eRefs">References <small>one per line, APA 7</small></label><textarea id="eRefs" rows="4">${esc((art.references||[]).join("\n"))}</textarea><div class="btns"><button class="primary" type="button" id="btnApply">Apply edits</button></div>`;
+  } else if(tab==="publish") renderPublish(A);
+}
+$("#tabs").addEventListener("click", e=>{const b=e.target.closest("[data-t]"); if(b){tab=b.dataset.t; render();}});
+$("#view").addEventListener("change", e=>{ if(e.target.dataset.fact!=null){ checked[e.target.dataset.fact]=e.target.checked; renderScore(); } });
+$("#view").addEventListener("click", async e=>{
+  const c = e.target.closest("[data-copy]");
+  if(c){ try{ await navigator.clipboard.writeText(c.dataset.copy==="sql"?buildSql():art[c.dataset.copy]||""); c.textContent="Copied"; }catch(err){ c.textContent="Copy blocked"; } setTimeout(()=>c.textContent="Copy",1500); return; }
+  if(e.target.id==="btnApply"){
+    pushHistory();
+    art.title=$("#eTitle").value.trim(); art.body=$("#eBody").value;
+    art.faq=$("#eFaq").value.split("\n").map(l=>l.split("|")).filter(p=>p.length>=2&&p[0].trim()).map(p=>({q:p[0].trim(),a:p.slice(1).join("|").trim()}));
+    art.references=$("#eRefs").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    tab="proof"; render();
+  }
+  if(e.target.id==="btnCheckSlug") checkSlug();
+  if(e.target.id==="btnPub") { pub = {confirm:true}; renderPublish(); }
+  if(e.target.id==="btnCancel") { pub = null; renderPublish(); }
+  if(e.target.id==="btnGo") doPublish();
+});
+
+/* ---------- publish ---------- */
+function pubFields(){
+  const g = id => document.getElementById(id);
+  if(g("pSlug")){ art.slug=slugify(g("pSlug").value)||art.slug; art.title=g("pTitle").value.trim()||art.title; art.meta_description=g("pExc").value.trim(); art.cover_url=g("pCover").value.trim(); art.published_local=g("pDate").value; art.minutes_to_read=+g("pMin").value||art.minutes_to_read; art.body_format=g("pFmt").value; }
+}
+function nowLocal(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+function dq(s){ let t="pci"; while(String(s).includes("$"+t+"$")) t+="x"; return `$${t}$${s}$${t}$`; }
+function buildSql(){
+  const when = art.published_local ? new Date(art.published_local).toISOString() : new Date().toISOString();
+  const body = art.body_format==="markdown" ? art.body+(art.faq?.length?"\n\n## Frequently asked questions\n\n"+art.faq.map(f=>`### ${f.q}\n\n${f.a}`).join("\n\n"):"")+(art.references?.length?"\n\n## References\n\n"+art.references.join("\n\n"):"") : siteBody(art);
+  const cover = /^https:\/\//.test(art.cover_url||"") ? dq(art.cover_url) : "NULL";
+  return `INSERT INTO public.posts (slug, title, excerpt, cover_url, published_at, minutes_to_read, body)\nVALUES (\n  ${dq(art.slug)},\n  ${dq(art.title)},\n  ${dq(art.meta_description||"")},\n  ${cover},\n  ${dq(when)}::timestamptz,\n  ${Math.max(1,+art.minutes_to_read||1)},\n  ${dq(body)}\n)\nRETURNING slug, published_at;`;
+}
+function renderPublish(A){
+  if(tab!=="publish") return;
+  A = A || analyse(art, brief());
+  const v = $("#view"), facts = A.facts.length && A.factsDone<A.facts.length, low = A.total<70, taken = liveSlugs && liveSlugs.has(art.slug);
+  const blockers = [facts&&`tick all ${A.facts.length} claims on the Checks tab`, low&&`raise the score to 70 or more (now ${A.total})`, A.hits.length&&"remove banned words", taken&&"choose a slug not already used", isSample&&"write a real article (this is the sample)"].filter(Boolean);
+  const live = SITE+"/blog/"+art.slug;
+  v.innerHTML = `<div class="row2"><div><label for="pTitle" style="margin-top:0">Title</label><input id="pTitle" value="${esc(art.title)}"></div><div><label for="pSlug" style="margin-top:0">Slug</label><input id="pSlug" value="${esc(art.slug)}"></div></div>
+  <label for="pExc">Excerpt and meta description <small>${(art.meta_description||"").length} characters</small></label><textarea id="pExc" rows="3">${esc(art.meta_description)}</textarea>
+  <label for="pCover">Cover image URL <small>optional, https, used for og:image</small></label><input id="pCover" value="${esc(art.cover_url||"")}" placeholder="https://polytechniccyber.institute/news/….jpg">
+  <div class="row2"><div><label for="pDate">Publish date and time</label><input id="pDate" type="datetime-local" value="${esc(art.published_local||nowLocal())}"></div><div><label for="pMin">Minutes to read</label><input id="pMin" type="number" min="1" max="30" value="${esc(art.minutes_to_read||Math.max(1,Math.round(A.wc/220)))}"></div></div>
+  <label for="pFmt">Body format</label><select id="pFmt"><option value="site">Site-compatible paragraphs (current renderer)</option><option value="markdown"${art.body_format==="markdown"?" selected":""}>Markdown (after a renderer upgrade)</option></select>
+  <div class="btns"><button type="button" id="btnCheckSlug">Check slug on site</button><button type="button" data-copy="sql">Copy SQL</button><button class="primary" type="button" id="btnPub" ${blockers.length||!mcp?"disabled":""}>Publish to News</button></div>
+  <p class="status ${taken?"bad":""}" id="slugNote">${liveSlugs?(taken?"This slug is already live. Change it.":"Slug is free."):""}</p>
+  ${blockers.length?`<p class="note">Before publishing: ${esc(blockers.join("; "))}.</p>`:""}
+  ${!mcp?`<p class="note">Publishing needs the Lovable connector on this page. Copy SQL works without it.</p>`:""}
+  ${pub?.confirm?`<div class="confirm" role="alertdialog" aria-labelledby="cfH"><strong id="cfH">Publish “${esc(art.title)}” now?</strong><p class="note" style="color:inherit">This adds a public post at ${esc(live)} and on /news. It is visible to everyone as soon as it saves.</p><div class="btns"><button class="primary" type="button" id="btnGo">Publish now</button><button type="button" id="btnCancel">Cancel</button></div></div>`:""}
+  ${pub?.msg?`<p class="status ${pub.ok?"ok":"bad"}" role="status">${esc(pub.msg)}${pub.ok?` <a href="${esc(live)}" target="_blank" rel="noopener">Open the article</a>`:""}</p>`:""}
+  <details style="margin-top:14px"><summary>SQL that will run</summary><pre>${esc(buildSql())}</pre></details>`;
+}
+$("#view").addEventListener("input", e=>{ if(tab==="publish" && e.target.id && e.target.id.startsWith("p")){ pubFields(); if(e.target.id==="pSlug"&&liveSlugs) $("#slugNote").textContent = liveSlugs.has(art.slug)?"This slug is already live. Change it.":"Slug is free."; renderScore(); const pre=$("#view pre"); if(pre) pre.textContent=buildSql(); }});
+function mcpMsg(e){
+  const m = {needs_reauth:"Reconnect Lovable in claude.ai Settings → Connectors.",server_not_connected:"Add the Lovable connector in claude.ai Settings → Connectors.",selection_required:"Choose which Lovable connector to use when claude.ai asks.",not_in_manifest:"Lovable is turned off for this page. Allow it in the page's connector settings.",approval_required:"This needs your approval. Press the button again and allow it when claude.ai asks.",blocked_by_policy:"Your organisation's policy blocks this tool.",server_unavailable:"Lovable did not answer. Try again in a moment.",tool_error:"The database refused the query: "};
+  return (m[e?.code]||"Lovable call failed: ") + (e?.code==="tool_error"||!m[e?.code] ? (e?.message||"") : "");
+}
+const rowsOf = p => Array.isArray(p) ? p : Array.isArray(p?.rows) ? p.rows : Array.isArray(p?.data) ? p.data : [];
+async function runSql(sql){ const r = await mcp.callTool("Lovable","query_database",{project_id:PROJECT,sql},{cache:false}); return rowsOf(r.payload); }
+async function checkSlug(){
+  pubFields();
+  if(!mcp){ $("#slugNote").textContent="Lovable connector not available on this page."; return; }
+  $("#slugNote").textContent="Checking…";
+  try{ const rows = await runSql(`SELECT slug FROM public.posts WHERE slug = ${dq(art.slug)}`); if(!liveSlugs) liveSlugs=new Set(); if(rows.length) liveSlugs.add(art.slug); else liveSlugs.delete(art.slug); renderPublish(); }
+  catch(e){ $("#slugNote").textContent = mcpMsg(e); }
+}
+async function doPublish(){
+  pubFields(); const btn=$("#btnGo"); if(btn){btn.disabled=true; btn.textContent="Publishing…";}
+  try{
+    const rows = await runSql(buildSql());
+    pub = {ok:true,msg:`Published ${rows[0]?.slug||art.slug}.`};
+    (liveSlugs ||= new Set()).add(art.slug);
+    await saveDraft("published", SITE+"/blog/"+art.slug);
+    loadLive();
+  }catch(e){
+    pub = {ok:false,msg: e?.code==="server_unavailable"||e?.code==="upstream_error" ? "No clear answer from Lovable. The post may have been saved: press “Load live posts” to check before trying again." : mcpMsg(e)};
+  }
+  renderPublish();
+}
+
+/* ---------- Claude ---------- */
+const LANG = {en:"English (British spelling)",fr:"French",de:"German"};
+function rules(){ return `RULES (follow all):
+Human style: vary sentence length, active voice, natural transitions (But, And, So, Next). Never use these words or their equivalents: ${BANNED.slice(0,30).join(", ")}. No bold, no emoji, no double spaces.
+Academic accuracy: back claims with facts, data or theory; explain each technical term in plain words right after using it; APA 7 references.
+Truth: never invent statistics, studies, quotes, dates, laws or people. Use only facts you are confident are public and stable, or that the editor supplied. Put every number, date, legal reference and study you rely on in fact_check with where to verify it. Only cite real, well-known sources (EU and Luxembourg official texts, ENISA, NIST, OECD, peer-reviewed papers). If unsure a source exists, leave it out.
+Structure (SEO/AEO/GEO): body opens with a 40–70 word paragraph that answers the main question directly. Then 3–6 sections with "## " headings; at least two headings are questions readers type into search, and the first paragraph under each question answers it directly in 25–60 words. One idea per paragraph, paragraphs under 90 words. Include one markdown table or numbered list. Use the primary keyword in the title, the first 100 words and one heading. Mention the Polytechnic Cyber Institute (PCI) and Luxembourg naturally where relevant, without advertising tone.
+Internal links: 2–4 markdown links using these site paths only: ${LINKS.map(l=>l[0]+" ("+l[1]+")").join("; ")}.
+Close the body with a call to action pointing to CTA_PATH and a final open question that invites comments.
+Body markdown subset only: paragraphs separated by blank lines, "## " and "### " headings, "- " or "1. " lists, pipe tables, [text](/path) links. No H1 in the body, no FAQ or references in the body.`; }
+const SCHEMA = `Return ONLY a JSON object with these keys:
+{"title": H1 under 70 characters, "meta_title": 30-60 characters with the primary keyword, "meta_description": 120-158 characters, "slug": lowercase-hyphenated under 70 characters, "hook": one or two sentences (provocative question, surprising fact or bold thesis plus a value promise), "linkedin_post": 80-150 words with line breaks, ends with a question, "short_post": under 240 characters, "body": markdown string, "faq": [3-5 {"q","a"} with answers under 50 words], "references": [APA 7 strings], "fact_check": [{"claim","source"}], "keywords": [the 3-5 keywords used], "minutes_to_read": integer}`;
+const ABOUT = `The Polytechnic Cyber Institute (PCI) is a non-profit continuing-education association (a.s.b.l.) in Luxembourg, accredited, offering interactive self-paced courses and evidence-led workshops in cybersecurity, AI and emerging technology, open to everyone with no entrance exam and no prerequisites. Four schools: SITDI, SADVATECH, SGCE, PCI PRO. Programmes include Evidence-led Applied AI Engineering (EAAIE, built on the NOVAXIS framework: Decide, Prove, Operate, Defend), a free EAAIE virtual lab, and The Meta Xperience immersive workshops. Its research lab PCRL released PCRL Cyber Range (open-source blue/red team lab) and binscope (binary triage orchestrator).`;
+function genPrompt(b){
+  return `You are a renowned academic author and expert in SEO, AEO (answer engine optimisation) and GEO (generative engine optimisation), writing for the News section of the Polytechnic Cyber Institute website (${SITE}).
+ABOUT PCI: ${ABOUT}
+TODAY: ${new Date().toDateString()}.
+BRIEF
+Topic: ${b.topic}
+Angle: ${b.angle||"choose the most useful angle"}
+Audience: ${b.audience||"general public with an interest in technology"}
+Keywords (first is primary): ${b.keywords.join(", ")||"choose 3-5"}
+Length: about ${b.length} words of body
+Language: ${LANG[b.lang]}
+CTA_PATH: ${b.cta}
+Editor's facts and sources (use them, cite them): ${b.facts||"none supplied"}
+${rules().replace("CTA_PATH",b.cta)}
+${SCHEMA}`;
+}
+function normalise(x){
+  if(typeof x==="string"){ const m=x.match(/\{[\s\S]*\}/); x = JSON.parse(m?m[0]:x); }
+  if(!x||typeof x!=="object"||!x.body||!x.title) throw {message:"Claude returned an incomplete article. Try again."};
+  const str=v=>typeof v==="string"?v:"";
+  return {title:str(x.title),meta_title:str(x.meta_title),meta_description:str(x.meta_description),slug:slugify(x.slug||x.title),hook:str(x.hook),linkedin_post:str(x.linkedin_post),short_post:str(x.short_post),body:str(x.body),
+    faq:(Array.isArray(x.faq)?x.faq:[]).map(f=>({q:str(f?.q),a:str(f?.a)})).filter(f=>f.q),references:(Array.isArray(x.references)?x.references:[]).map(str).filter(Boolean),
+    fact_check:(Array.isArray(x.fact_check)?x.fact_check:[]).map(f=>({claim:str(f?.claim),source:str(f?.source)})).filter(f=>f.claim),keywords:(Array.isArray(x.keywords)?x.keywords:[]).map(str),minutes_to_read:+x.minutes_to_read||null};
+}
+function busy(on,label){
+  $("#btnGen").disabled=on; $("#btnRefine").disabled=on; $("#btnIdeas").disabled=on; $("#btnStop").hidden=!on;
+  if(on){ const t0=Date.now(); $("#view").innerHTML=`<div class="busy"><div class="spin"></div><span id="bt">${esc(label)}</span></div>`; busyCtl.timer=setInterval(()=>{const el=$("#bt"); if(el) el.textContent=`${label} ${Math.round((Date.now()-t0)/1000)} s`;},1000); }
+  else if(busyCtl){ clearInterval(busyCtl.timer); busyCtl=null; }
+}
+function sampleErr(e){ return e?.code==="not_granted"?"Claude is not available on this page view.":e?.code==="rate_limited"?"Claude is busy. Wait a minute and try again.":e?.name==="AbortError"||e?.code==="cancelled"?"Stopped.":(e?.message||"Claude could not finish."); }
+async function ask(prompt,label){
+  busyCtl = {ctl:new AbortController()}; busy(true,label);
+  try{ return await sample.json(prompt,{modelTier:"complex",signal:busyCtl.ctl.signal,cache:false}); }
+  finally{ busy(false); }
+}
+function pushHistory(){ history.push({art:structuredClone(art),isSample,checked:{...checked}}); if(history.length>20) history.shift(); $("#btnUndo").disabled=false; }
+$("#btnStop").addEventListener("click",()=>busyCtl?.ctl.abort());
+$("#brief").addEventListener("submit", async e=>{
+  e.preventDefault(); const b=brief(); if(!b.topic){ $("#fTopic").focus(); return; }
+  if(!sample){ $("#genNote").textContent="Claude is not available on this page view. Open the page on claude.ai to write articles."; return; }
+  try{ const out = normalise(await ask(genPrompt(b),"Writing the article…")); pushHistory(); art=out; isSample=false; checked={}; draftId=null; pub=null; tab="proof"; $("#genNote").textContent="Draft ready. Check the score, tick the claims, then publish."; await saveDraft("draft"); }
+  catch(err){ $("#genNote").textContent=sampleErr(err); }
+  render();
+});
+$("#btnRefine").addEventListener("click", async ()=>{
+  const ins=$("#fRefine").value.trim(); if(!ins){ $("#fRefine").focus(); return; }
+  if(!sample){ $("#saveNote").textContent="Claude is not available on this page view."; return; }
+  try{ const b=brief(); const out = normalise(await ask(`Revise this article for the PCI News section. Change request from the editor: ${ins}\nKeep everything else that already works.\n${rules().replace("CTA_PATH",b.cta)}\nLanguage: ${LANG[b.lang]}.\nCURRENT ARTICLE JSON:\n${JSON.stringify({...art,published_local:undefined,body_format:undefined})}\n${SCHEMA}`,"Revising…")); pushHistory(); art={...out,cover_url:art.cover_url}; isSample=false; checked={}; $("#fRefine").value=""; $("#saveNote").textContent="Revised. Claims need checking again."; }
+  catch(err){ $("#saveNote").textContent=sampleErr(err); }
+  render();
+});
+$("#btnUndo").addEventListener("click",()=>{ const h=history.pop(); if(!h) return; art=h.art; isSample=h.isSample; checked=h.checked; $("#btnUndo").disabled=!history.length; render(); });
+$("#btnIdeas").addEventListener("click", async ()=>{
+  if(!sample){ $("#ideasNote").textContent="Claude is not available on this page view."; return; }
+  const keep=tab; try{
+    const out = await ask(`Suggest 6 new article subjects for the News section of the Polytechnic Cyber Institute website. ${ABOUT}
+Today is ${new Date().toDateString()}. Favour subjects people in Luxembourg and the EU actually search for or ask AI assistants about: EU cyber and AI regulation, practical security, AI engineering, careers and skills, Luxembourg's digital ecosystem, dated awareness days in the next 3 months. Each must link naturally to PCI's courses or research. Do not repeat these existing titles: ${EXISTING.concat(allTopics().map(t=>t.t)).join(" | ")}.
+Only state dates or legal facts you are sure of.
+Return ONLY a JSON array of 6 objects: {"p": theme (one of Regulation, AI engineering, Security practice, Careers, Luxembourg, Research, Calendar), "t": working title, "a": angle in one or two sentences, "u": audience, "k": 3-5 comma-separated keywords, primary first, "cta": one of ${LINKS.map(l=>l[0]).join(", ")}}`,"Finding subjects…");
+    const arr = (typeof out==="string"?JSON.parse(out.match(/\[[\s\S]*\]/)[0]):out);
+    const clean = (Array.isArray(arr)?arr:[]).filter(t=>t&&t.t).map(t=>({p:String(t.p||"Ideas"),t:String(t.t),a:String(t.a||""),u:String(t.u||""),k:String(t.k||""),cta:LINKS.some(l=>l[0]===t.cta)?t.cta:"/education",isNew:true}));
+    extraTopics = clean.concat(extraTopics).slice(0,30); store.set("pci-ideas",extraTopics); pillar="All"; selTopic=-1;
+    $("#ideasNote").textContent=`${clean.length} new subjects added at the top.`;
+  }catch(err){ $("#ideasNote").textContent=sampleErr(err); }
+  tab=keep; renderPillars(); renderTopics(); render();
+});
+
+/* ---------- drafts (db) ---------- */
+async function saveDraft(status, url){
+  if(isSample){ $("#saveNote").textContent="The sample is not saved. Write an article first."; return; }
+  if(!db){ $("#saveNote").textContent="Drafts storage is not available in this view."; return; }
+  const A=analyse(art,brief());
+  draftId ||= slugify(art.slug||art.title).slice(0,60)+"-"+Date.now().toString(36);
+  try{
+    await db.collection("drafts").doc(draftId).set({title:art.title,slug:art.slug,status:status||"draft",score:A.total,updatedAt:Date.now(),publishedUrl:url||null,brief:brief(),article:art});
+    $("#saveNote").textContent = status==="published"?"Marked as published in the library.":"Draft saved.";
+  }catch(e){ $("#saveNote").textContent = e?.code==="quota_exceeded"?"Draft storage is full. Delete old drafts in the library.":"Could not save the draft ("+(e?.code||"error")+")."; }
+}
+$("#btnSave").addEventListener("click",()=>saveDraft("draft"));
+let draftRows=[];
+function renderDrafts(){
+  const el=$("#drafts");
+  if(!db){ el.innerHTML=`<p class="empty">Drafts are stored with the page on claude.ai. Sign in there to keep them.</p>`; return; }
+  if(!draftRows.length){ el.innerHTML=`<p class="empty">No saved drafts yet. Each article you write is saved here automatically.</p>`; return; }
+  el.innerHTML=`<table class="list stack"><thead><tr><th>Title</th><th>Score</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>${draftRows.map(d=>`<tr><td data-l="Title">${esc(d.title)}</td><td data-l="Score" class="n">${esc(d.score)}</td><td data-l="Status">${d.publishedUrl&&/^https:\/\//.test(d.publishedUrl)?`<a href="${esc(d.publishedUrl)}" target="_blank" rel="noopener">Published</a>`:esc(d.status)}</td><td data-l="Updated" class="n">${esc(new Date(d.updatedAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</td><td><button type="button" data-open="${esc(d.id)}">Open</button> <button type="button" data-del="${esc(d.id)}">Delete</button></td></tr>`).join("")}</tbody></table>`;
+}
+$("#drafts").addEventListener("click", async e=>{
+  const o=e.target.closest("[data-open]"), d=e.target.closest("[data-del]");
+  if(o){ const r=draftRows.find(x=>x.id===o.dataset.open); if(!r) return; pushHistory(); art={...SAMPLE,...r.article}; isSample=false; checked={}; draftId=r.id; setBrief(r.brief); pub=null; tab="proof"; render(); location.hash="write"; }
+  if(d){ if(d.dataset.sure!=="1"){ d.dataset.sure="1"; d.textContent="Confirm"; return; } try{ await db.collection("drafts").doc(d.dataset.del).delete(); }catch(err){ d.textContent="Failed"; } }
+});
+
+/* ---------- live posts ---------- */
+async function loadLive(){
+  const el=$("#live");
+  if(!mcp){ el.innerHTML=`<p class="empty">The Lovable connector is not available on this page view.</p>`; return; }
+  el.innerHTML=`<p class="empty">Loading…</p>`;
+  try{
+    const rows = await runSql("SELECT slug, title, published_at FROM public.posts ORDER BY published_at DESC LIMIT 60");
+    liveSlugs = new Set(rows.map(r=>r.slug)); setPill("#pLov",true,`${rows.length} posts`);
+    el.innerHTML = rows.length?`<table class="list stack"><thead><tr><th>Published</th><th>Title</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Published" class="n">${esc(new Date(r.published_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))}</td><td data-l="Title"><a href="${esc(SITE+"/blog/"+encodeURIComponent(r.slug))}" target="_blank" rel="noopener">${esc(r.title)}</a></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No posts returned.</p>`;
+    if(tab==="publish") renderPublish();
+  }catch(e){ el.innerHTML=`<p class="empty">${esc(mcpMsg(e))}</p>`; setPill("#pLov",false,"unavailable"); }
+}
+$("#btnLive").addEventListener("click", loadLive);
+
+function setPill(id,on,txt){ const p=$(id); p.className="pill "+(on?"on":"off"); p.lastChild.textContent=" "+txt; }
+
+/* ---------- boot ---------- */
+setBrief(store.get("pci-brief")); extraTopics = (store.get("pci-ideas")||[]).filter(t=>t&&t.t);
+if(!$("#fTopic").value) useTopic(0); else selTopic = allTopics().findIndex(t=>t.t===$("#fTopic").value);
+renderPillars(); renderTopics(); render();
+if(location.hash==="publish"||location.hash==="#publish-panel"){ tab="publish"; render(); }
+
+const use = n => (window.claude?.use ? window.claude.use(n).catch(()=>null) : Promise.resolve(null));
+use("sample").then(s=>{ sample=s; setPill("#pClaude",!!s,s?"ready":"unavailable"); });
+use("mcp").then(m=>{ mcp=m; setPill("#pLov",!!m,m?"ready":"unavailable"); if(tab==="publish") renderPublish(); });
+Promise.all([use("db"),use("user")]).then(async ([d,u])=>{
+  db=d; try{ uid = u ? await u.id() : null; }catch(e){}
+  if(!db){ setPill("#pDb",false,"unavailable"); renderDrafts(); return; }
+  setPill("#pDb",true,"loading");
+  const timer=setTimeout(()=>{ if(!draftRows.length) $("#drafts").innerHTML=`<p class="empty">Drafts can't be reached yet.</p>`; },10000);
+  db.collection("drafts").orderBy("updatedAt","desc").limit(100).onSnapshot(s=>{
+    if(!s.metadata.fromCache) clearTimeout(timer);
+    draftRows = s.docs.map(x=>({id:x.id,...x.data()})); setPill("#pDb",true,`${draftRows.length} saved`); renderDrafts();
+  }, e=>{ clearTimeout(timer); setPill("#pDb",false,"unavailable"); $("#drafts").innerHTML=`<p class="empty">Drafts unavailable (${esc(e.code)}).</p>`; });
+});
+}
+</script>
+</body>
+</html>

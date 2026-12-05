@@ -106,3 +106,12 @@ Every article is delivered in exactly this structure:
 ## License
 
 [MIT](LICENSE) — use freely, adapt as you like.
+
+## PCI Newsroom dashboard
+
+`dashboard/index.html` is an internal newsroom for the Polytechnic Cyber Institute, published as a private Claude artifact. It:
+
+- suggests subjects tied to PCI's courses, research and Luxembourg/EU regulation, and asks Claude for fresh ones;
+- writes articles with this agent's rules (human style, APA 7, question headings, FAQ, hook, CTA);
+- scores each draft for SEO, AEO, GEO and style, and lists claims to verify before publishing;
+- saves drafts, and publishes to the site's `posts` table (News section, `/blog/<slug>`) through the Lovable connector after an in-page confirmation.
