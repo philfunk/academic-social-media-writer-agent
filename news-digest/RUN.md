@@ -48,7 +48,11 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    the filter missed something. Drop product launches, funding rounds and
    opinion pieces unless they meet the bar above, and leave out anything that
    only one source reports. Check every number, version and date against the source.
-5. Write the five files following `WRITING_GUIDE.md`, including its file layout.
+5. Compile the selected stories from all sources into one article
+   (`01-core-article.md`). When several sources cover the same event, merge them
+   into a single story and list every source under it; never run the same event
+   twice. Then derive the four platform versions from that one article, following
+   `WRITING_GUIDE.md` and its file layout.
 6. Run `python news-digest/scripts/lint_issue.py /mnt/project-files/tech-news-YYYY-MM-DD`
    and fix every error. Re-read the article once for flow: each story should say
    what happened, who is affected, why it matters and what to do.
