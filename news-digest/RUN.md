@@ -59,13 +59,16 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    into a single story and list every source under it; never run the same event
    twice. Then derive the four platform versions from that one article, following
    `WRITING_GUIDE.md` and its file layout.
-6. Run `python news-digest/scripts/lint_issue.py /mnt/project-files/tech-news-YYYY-MM-DD`
+6. Run `python news-digest/scripts/format_sources.py /mnt/project-files/tech-news-YYYY-MM-DD`
+   to put every source in one A to Z list at the end of the article and the
+   Substack article. Then run `python news-digest/scripts/lint_issue.py /mnt/project-files/tech-news-YYYY-MM-DD`
    and fix every error. It also fails when a heading repeats inside the issue
    or when a source link from an earlier issue appears again without "Update". Re-read the article once for flow: each story should say
    what happened, who is affected, why it matters and what to do.
 7. Rebuild the app:
    `python news-digest/scripts/build_app.py --issues /mnt/project-files --out /tmp/tech-brief/index.html`
-   then republish it to the Tech brief artifact (slug f542eeff-abbc-4bf7-86db-c577d26d470b, which declares the Lovable query_database tool,
+   then republish it (the artifact is public: pass shared_live "public" and
+   artifact_title "Tech brief") to the Tech brief artifact (slug f542eeff-abbc-4bf7-86db-c577d26d470b, which declares the Lovable query_database tool,
    https://claude.ai/artifact/XHasVY4NeRA8x8Acev6EpS) with publish_files, copying the
    file under the working directory first.
 8. Do not publish to the institute website. Phil does that with the button in the app.

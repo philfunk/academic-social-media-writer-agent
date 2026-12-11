@@ -40,8 +40,12 @@ and what, if anything, they should do.
 1. Opening paragraph: the single most important thing this week, in two or three sentences.
 2. One section per story, most urgent first. Each story answers in order:
    what happened, who is affected, why it matters, what to do now.
+   No source lists inside the stories.
 3. A short "What to watch next" paragraph.
-4. Sources, one line each: outlet, headline, link.
+4. `## Sources` as the last section: every source of the issue in one list,
+   one line each as `- [Headline (Outlet)](link)`, sorted A to Z by that text,
+   with no duplicates. `scripts/format_sources.py` does this for you, and the
+   same applies to the Substack article.
 
 Aim for 5 to 8 stories and 700 to 1,100 words in the article.
 
@@ -55,7 +59,9 @@ by this layout, so keep the headings and separators exactly as shown.
     # Headline of the issue
     Tech news roundup for the week ending 11 December 2026
     ## The short version
-    ...one ## section per story, most urgent first, sources at the end of each...
+    ...one ## section per story, most urgent first...
+    ## Sources
+    - [Headline (Outlet)](link), A to Z
 
 `02-linkedin-post.md` (1,300 to 2,500 characters, opening line states the key fact,
 ends with one genuine question, links go in the first comment)

@@ -126,9 +126,31 @@ def check_repeats(folder: Path) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def check_sources(name: str, text: str) -> list[str]:
+    """Sources must sit in one '## Sources' list at the end, sorted A to Z."""
+    errors: list[str] = []
+    lines = text.rstrip().splitlines()
+    labels = [i for i, ln in enumerate(lines) if re.match(r"^(?:#{2,3}\s*)?Sources:?\s*$", ln.strip(), re.I)]
+    if not labels:
+        return [f"{name}: no '## Sources' section at the end"]
+    if len(labels) > 1:
+        errors.append(f"{name}: sources are split over {len(labels)} lists; run scripts/format_sources.py")
+    start = labels[-1]
+    if any(re.match(r"^#{1,3}\s", ln) for ln in lines[start + 1:]):
+        errors.append(f"{name}: the Sources section must be the last section")
+    items = [ln.strip()[2:] for ln in lines[start + 1:] if re.match(r"^\s*[-*]\s", ln)]
+    keys = [re.sub(r"^[^A-Za-z0-9]+", "", (re.search(r"\[([^\]]+)\]", i) or re.match(r"(.*)", i)).group(1)).casefold() for i in items]
+    if keys != sorted(keys):
+        errors.append(f"{name}: sources are not in alphabetical order; run scripts/format_sources.py")
+    return errors
+
+
 def lint_folder(folder: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
+    for fname in (FILES["article"], FILES["substack"]):
+        if (folder / fname).is_file():
+            errors += check_sources(fname, (folder / fname).read_text(encoding="utf-8"))
     e, w = check_repeats(folder)
     errors += e
     warnings += w

@@ -93,3 +93,20 @@ def test_repeat_check_allows_labelled_updates(tmp_path):
     errors, _ = lint_issue.check_repeats(new)
     assert not any("already covered" in e for e in errors)
     assert any("heading repeats" in e for e in errors)
+
+
+def test_format_sources_moves_merges_and_sorts():
+    sys.path.insert(0, str(HERE / "scripts"))
+    import format_sources
+    text = (
+        "# T\n\n## One\n\nStory.\n\nSources:\n- [Zeta report (B)](https://z.org)\n- [alpha note (A)](https://a.org)\n\n"
+        "## Two\n\nMore.\n\nSources:\n- [Alpha note again (A)](https://a.org/)\n- [Middle (C)](https://m.org)\n\n---\nDraft for review."
+    )
+    out = format_sources.format_sources(text)
+    assert out.count("Sources") == 1 and "## Sources" in out
+    sources = out.split("## Sources")[1]
+    assert sources.index("alpha note") < sources.index("Middle") < sources.index("Zeta")
+    assert "again" not in out
+    assert out.rstrip().endswith("Draft for review.")
+    assert lint_issue.check_sources("x.md", out) == []
+    assert lint_issue.check_sources("x.md", text)
