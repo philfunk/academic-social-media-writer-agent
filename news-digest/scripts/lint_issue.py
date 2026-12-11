@@ -1,0 +1,121 @@
+"""Check an issue folder against the writing guide.
+
+An issue is a folder named tech-news-YYYY-MM-DD holding five Markdown files
+(see FILES). Usage:
+
+    python scripts/lint_issue.py issues/tech-news-2026-12-11 [more folders]
+
+Exits with status 1 if any error is found. Warnings do not fail the run.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+FILES = {
+    "article": "01-core-article.md",
+    "linkedin": "02-linkedin-post.md",
+    "substack": "03-substack-article.md",
+    "instagram": "04-instagram.md",
+    "reddit": "05-reddit-post.md",
+}
+
+BANNED_PHRASES = [
+    "delve", "intricate", "nuance", "realm", "moreover", "furthermore",
+    "catalyst", "comprehensive", "crucial", "vital", "ever-evolving", "tapestry",
+    "unlock", "unleash", "revolutionize", "revolutionise", "game-changer",
+    "game changer", "unparalleled", "leverage", "harness", "robust",
+    "seamless", "cutting-edge", "navigate the", "in today's", "fast-paced",
+    "it is important to note", "it's worth noting", "stay tuned", "let's dive",
+    "buckle up", "in conclusion", "at the end of the day", "paradigm", "synergy",
+    "testament", "game-changing", "groundbreaking",
+]
+
+# Emoji, pictographs, dingbats, arrows, check marks, variation selectors, zero-width chars.
+SYMBOLS = re.compile(
+    "["
+    "\U0001F000-\U0001FAFF"
+    "\U00002190-\U000021FF"
+    "\U00002300-\U000023FF"
+    "\U000025A0-\U000027BF"
+    "\U00002B00-\U00002BFF"
+    "️​‌‍⁠"
+    "]"
+)
+DASHES = re.compile("[–—]")
+HASHTAG = re.compile(r"(?<![\w&/#])#[A-Za-z]\w*")
+URL = re.compile(r"https?://\S+")
+INLINE_BOLD = re.compile(r"\*\*[^*\n]+\*\*")
+
+
+def check_text(name: str, text: str) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings) for one file's text."""
+    errors: list[str] = []
+    warnings: list[str] = []
+    for n, line in enumerate(text.splitlines(), 1):
+        where = f"{name}:{n}"
+        bare = URL.sub("", line)
+        if m := SYMBOLS.search(bare):
+            errors.append(f"{where}: emoji or decorative symbol {m.group()!r}")
+        if DASHES.search(bare):
+            errors.append(f"{where}: em or en dash, use a comma, full stop or brackets")
+        if "!" in bare:
+            errors.append(f"{where}: exclamation mark")
+        if "  " in line.rstrip():
+            warnings.append(f"{where}: double space")
+        lower = bare.lower()
+        for phrase in BANNED_PHRASES:
+            if re.search(r"(?<![\w-])" + re.escape(phrase) + r"(?![\w-])", lower):
+                errors.append(f"{where}: banned phrase {phrase!r}")
+        tags = HASHTAG.findall(bare)
+        if tags and not line.lstrip().startswith("#" + tags[0][1:]):
+            warnings.append(f"{where}: hashtag inside a sentence")
+        if len(tags) > 5:
+            errors.append(f"{where}: {len(tags)} hashtags, keep it to 5 or fewer")
+        for bold in INLINE_BOLD.findall(line):
+            stripped = re.sub(r"^([-*]|\d+\.)\s+", "", line.strip())
+            # Bold used as a lead-in label ("**Slide 2**", "**Title:**", "- **Nvidia.** ...")
+            # is fine; bold in the middle of a sentence is not.
+            if not stripped.startswith(bold):
+                warnings.append(f"{where}: bold emphasis inside a sentence")
+    return errors, warnings
+
+
+def lint_folder(folder: Path) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    if not re.fullmatch(r"tech-news-\d{4}-\d{2}-\d{2}", folder.name):
+        errors.append(f"{folder.name}: folder must be named tech-news-YYYY-MM-DD")
+    for key, filename in FILES.items():
+        path = folder / filename
+        if not path.is_file():
+            errors.append(f"missing {filename}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        if not text.strip():
+            errors.append(f"{filename}: empty")
+            continue
+        e, w = check_text(filename, text)
+        errors += e
+        warnings += w
+    return errors, warnings
+
+
+def main(paths: list[str]) -> int:
+    failed = False
+    for p in paths:
+        errors, warnings = lint_folder(Path(p))
+        status = "clean" if not errors else f"{len(errors)} error(s)"
+        print(f"{p}: {status}, {len(warnings)} warning(s)")
+        for msg in errors:
+            print(f"  error   {msg}")
+        for msg in warnings:
+            print(f"  warning {msg}")
+        failed = failed or bool(errors)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

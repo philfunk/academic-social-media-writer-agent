@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech brief</title>
+<meta name="claude:search" content="A reading and publishing desk for a plain-English tech and security news brief that is compiled three times a week. Pick an issue, read the full article, and copy ready-made versions for LinkedIn, Substack, Instagram carousel slides and Reddit. Looks like a calm newsroom app with an issue list on the left and tabs for each platform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm newsroom desk, work tool first, no decoration that is not information.
+   IDEA: the wire-desk proof sheet: one story set in type, the platform cuts beside it, ready to send.
+   PICTURE: the open issue itself, with the platform tabs and an Instagram slide strip as the visual.
+   COLOUR and TYPE: ice #dff1f7 ground, ink #06222e, one hot pink #ff2e7e for state; Space Grotesk 500 + Inter.
+   LAYOUT: ink masthead band with schedule, issue rail left, proof sheet right; stacks under 860px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--paper:light-dark(#ffffff,#0b2f3d);--ink:light-dark(#06222e,#dff1f7);
+--soft:light-dark(#3d5a66,#a9c7d2);--line:light-dark(#b9dbe6,#1c4757);--pink:#ff2e7e;--mast:#06222e;--mastink:#dff1f7;
+--ok:light-dark(#0b6b4f,#6fe0b6);--warn:light-dark(#9a4a00,#ffb870)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;letter-spacing:-.01em}
+a{color:inherit;text-decoration-color:var(--pink);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.mast{background:var(--mast);color:var(--mastink);padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;justify-content:space-between}
+.brand{font-size:26px;margin:0}
+.brand span{color:var(--pink)}
+.sched{font-size:14px;opacity:.9}
+.sched b{font-weight:600}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0;max-width:1320px;margin:0 auto}
+.rail{padding:24px 16px 24px max(4vw,16px);border-right:1px solid var(--line)}
+.rail input{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-height:44px}
+.rail h2{font-size:14px;color:var(--soft);margin:22px 0 8px;font-family:Inter,sans-serif;font-weight:600}
+.issues{list-style:none;margin:0;padding:0}
+.issues a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;margin-bottom:4px}
+.issues a:hover{background:var(--paper)}
+.issues a[aria-current]{background:var(--paper);box-shadow:inset 3px 0 0 var(--pink)}
+.issues .d{font-size:13px;color:var(--soft);display:block}
+.issues .t{font-size:15px;line-height:1.35;display:block}
+.main{padding:28px max(4vw,16px) 64px}
+.date{font-size:14px;color:var(--soft);margin:0 0 6px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+.dek{color:var(--soft);margin:0 0 16px}
+.check{display:inline-flex;gap:8px;align-items:center;font-size:14px;padding:6px 12px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.check.ok{color:var(--ok)}.check.bad{color:var(--warn)}
+details.problems{margin-top:8px;font-size:14px}details.problems li{color:var(--warn)}
+.tabs{display:flex;gap:4px;margin:26px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;padding:12px 16px;min-height:44px;cursor:pointer;color:var(--soft);border-bottom:3px solid transparent;white-space:nowrap;font-weight:500}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pink)}
+.panel{background:var(--paper);border-radius:0 0 12px 12px;padding:clamp(18px,3vw,36px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.meta{font-size:14px;color:var(--soft)}
+.btn{background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.note{border-left:3px solid var(--line);padding:4px 0 4px 14px;color:var(--soft);font-size:15px;margin:0 0 20px;white-space:pre-wrap}
+.prose{max-width:68ch}
+.prose h2{font-size:24px;line-height:1.2;margin:1.6em 0 .5em}
+.prose h3{font-size:19px;margin:1.4em 0 .4em}
+.prose li{margin:.3em 0}
+.prose hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.prose pre,.prose code{overflow-x:auto;overflow-wrap:anywhere}
+.post{white-space:pre-wrap;max-width:60ch;font-size:15.5px;border:1px solid var(--line);border-radius:12px;padding:20px}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px;width:200px;max-width:100%}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.meter.over i{background:var(--pink)}
+.field{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center}
+.field .k{font-size:14px;color:var(--soft)}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px}
+.slide{flex:0 0 min(320px,78vw);aspect-ratio:4/5;scroll-snap-align:start;background:var(--mast);color:var(--mastink);border-radius:14px;padding:26px;display:flex;flex-direction:column;justify-content:space-between}
+.slide:first-child{background:var(--pink);color:#fff}
+.slide .n{font-size:13px;opacity:.75}
+.slide h3{font-size:24px;line-height:1.15;margin:12px 0}
+.slide p{margin:0;font-size:15px;white-space:pre-wrap;opacity:.92}
+.slide button{align-self:flex-start;background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+.version{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
+.version:first-of-type{border:0;margin:0;padding:0}
+.chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--bg);margin-bottom:8px}
+.rtitle{font-size:20px;font-family:"Space Grotesk",sans-serif;margin:0 0 6px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.empty{padding:60px 0;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.rail{border:0;padding-bottom:0}.issues{display:flex;gap:6px;overflow-x:auto}.issues li{flex:0 0 240px}.rail h2{margin-top:14px}}
+@media(max-width:600px){.field{grid-template-columns:minmax(0,1fr) auto}.field .k{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <p class="brand">Tech brief<span>.</span></p>
+  <p class="sched" id="sched">Compiled every Monday, Wednesday and Friday morning.</p>
+</header>
+<div class="wrap">
+  <nav class="rail" aria-label="Issues">
+    <label for="q" class="meta">Search issues</label>
+    <input id="q" type="search" placeholder="Fortinet, Chrome, policy..." autocomplete="off">
+    <h2>Issues</h2>
+    <ul class="issues" id="list"></ul>
+  </nav>
+  <main class="main" id="main"><p class="empty">Loading the latest issue.</p></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const issues = DATA.issues || [];
+const TABS = [['article','Article'],['linkedin','LinkedIn'],['substack','Substack'],['instagram','Instagram'],['reddit','Reddit']];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inline = s => esc(s)
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`)
+  .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:])/g, (m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  .replace(/`([^`]+)`/g, '<code>$1</code>');
+function md(src) {
+  const out = []; let para = [], list = null;
+  const flush = () => { if (para.length) { out.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; } if (list) { out.push(`<${list.t}>` + list.items.map(i => '<li>' + inline(i) + '</li>').join('') + `</${list.t}>`); list = null; } };
+  for (const raw of String(src || '').split('\n')) {
+    const line = raw.trimEnd(); let m;
+    if (!line.trim()) { flush(); continue; }
+    if ((m = line.match(/^(#{1,4})\s+(.*)/))) { flush(); const n = Math.min(4, m[1].length + 1); out.push(`<h${n}>${inline(m[2])}</h${n}>`); continue; }
+    if (/^-{3,}$/.test(line.trim())) { flush(); out.push('<hr>'); continue; }
+    if ((m = line.match(/^\s*([-*]|\d+\.)\s+(.*)/))) { const t = /\d/.test(m[1]) ? 'ol' : 'ul'; if (para.length || (list && list.t !== t)) flush(); list = list || {t, items: []}; list.items.push(m[2]); continue; }
+    if (list && /^\s{2,}/.test(raw)) { list.items[list.items.length - 1] += ' ' + line.trim(); continue; }
+    if (list) flush();
+    para.push(line);
+  }
+  flush(); return out.join('\n');
+}
+const plain = s => String(s || '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)').replace(/^#+\s+/gm, '');
+const words = s => (String(s).match(/\S+/g) || []).length;
+const fmtDate = id => { const [y,m,d] = id.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'}); };
+let state = {id: issues[0]?.id, tab: 'article', q: ''};
+try { state.tab = localStorage.getItem('tb-tab') || 'article'; } catch (e) {}
+const clips = [];
+const clip = (text, html) => { clips.push({text, html}); return clips.length - 1; };
+
+function nextRun() {
+  const s = DATA.schedule; if (!s) return null;
+  const now = new Date();
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, s.hour_utc, s.minute_utc));
+    if (s.days.includes(d.getUTCDay()) && d > now) return d;
+  }
+  return null;
+}
+const nr = nextRun();
+if (nr) document.getElementById('sched').innerHTML = 'Compiled every Monday, Wednesday and Friday. Next issue: <b>' +
+  esc(nr.toLocaleString(undefined, {weekday:'long', hour:'numeric', minute:'2-digit'})) + '</b> your time.';
+
+function meter(len, max) {
+  const pct = Math.min(100, Math.round(len / max * 100));
+  return `<span class="meta">${len.toLocaleString()} of ${max.toLocaleString()} characters</span><div class="meter${len > max ? ' over' : ''}"><i style="width:${pct}%"></i></div>`;
+}
+const copyBtn = (label, text, html, ghost) => `<button class="btn${ghost ? ' ghost' : ''}" data-clip="${clip(text, html)}">${esc(label)}</button>`;
+const noteBlock = n => n ? `<p class="note">${esc(n)}</p>` : '';
+
+const views = {
+  article(it) {
+    const w = words(it.article);
+    return `<div class="bar"><span class="meta">${w.toLocaleString()} words, about ${Math.max(1, Math.round(w / 230))} minutes to read</span>
+      <div class="btns">${copyBtn('Copy as Markdown', '# ' + it.title + '\n\n' + it.article, null, true)}${copyBtn('Copy formatted', plain(it.article), '<h1>' + esc(it.title) + '</h1>' + md(it.article))}</div></div>
+      <article class="prose">${md(it.article)}</article>`;
+  },
+  linkedin(it) {
+    const t = plain(it.linkedin.body);
+    return `${noteBlock(it.linkedin.notes)}<div class="bar"><div>${meter(t.length, 3000)}</div>${copyBtn('Copy post', t)}</div>
+      <div class="post">${esc(t)}</div>`;
+  },
+  substack(it) {
+    const s = it.substack;
+    const f = (k, v) => v ? `<div class="field"><span class="k">${k}</span><span>${esc(v)}</span>${copyBtn('Copy', v, null, true)}</div>` : '';
+    return `<div class="bar"><span class="meta">Paste the fields into Substack's editor, then the body.</span>
+      <div class="btns">${copyBtn('Copy as Markdown', s.body, null, true)}${copyBtn('Copy body formatted', plain(s.body), md(s.body))}</div></div>
+      ${f('Title', s.title)}${f('Subtitle', s.subtitle)}${f('Email subject', s.subject)}
+      <article class="prose" style="margin-top:24px">${md(s.body)}</article>`;
+  },
+  instagram(it) {
+    const g = it.instagram;
+    if (!g.slides.length) return `<div class="prose">${md(g.raw)}</div>`;
+    const all = g.slides.map((s, i) => `Slide ${i + 1}\n${s.title}\n${s.body}`).join('\n\n');
+    return `${noteBlock(g.notes)}<div class="bar"><span class="meta">${g.slides.length} slides, 4:5. Swipe or use the arrow keys.</span>
+      <div class="btns"><button class="btn ghost" data-step="-1" aria-label="Previous slide">Previous</button><button class="btn ghost" data-step="1" aria-label="Next slide">Next</button>${copyBtn('Copy all slides', all, null, true)}</div></div>
+      <div class="strip" id="strip" tabindex="0" aria-label="Carousel slides">${g.slides.map((s, i) => `<section class="slide"><div><span class="n">${i + 1} of ${g.slides.length}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></div>${copyBtn('Copy slide', s.title + '\n' + s.body).replace('class="btn"', '')}</section>`).join('')}</div>
+      <h2 style="font-size:22px;margin:26px 0 8px">Caption</h2>
+      <div class="bar"><div>${meter(g.caption.length, 2200)}</div>${copyBtn('Copy caption', g.caption)}</div>
+      <div class="post">${esc(g.caption)}</div>`;
+  },
+  reddit(it) {
+    const r = it.reddit;
+    return noteBlock(r.notes) + r.versions.map(v => `<section class="version">
+      ${v.subreddit ? `<span class="chip">${esc(v.subreddit)}</span>` : ''}
+      <p class="rtitle">${esc(v.title || v.label)}</p>
+      <div class="bar"><div>${meter(v.title.length, 300)}</div><div class="btns">${copyBtn('Copy title', v.title, null, true)}${copyBtn('Copy body', v.body)}</div></div>
+      <div class="prose">${md(v.body)}</div></section>`).join('');
+  }
+};
+
+function renderList() {
+  const q = state.q.toLowerCase();
+  const shown = issues.filter(it => !q || JSON.stringify(it).toLowerCase().includes(q));
+  document.getElementById('list').innerHTML = shown.length ? shown.map(it =>
+    `<li><a href="#d-${esc(it.id)}-${esc(state.tab)}" ${it.id === state.id ? 'aria-current="page"' : ''}><span class="d">${esc(fmtDate(it.id))}</span><span class="t">${esc(it.title)}</span></a></li>`).join('')
+    : '<li class="meta">No issue mentions that yet.</li>';
+}
+
+function render() {
+  clips.length = 0;
+  const it = issues.find(i => i.id === state.id);
+  const main = document.getElementById('main');
+  if (!it) { main.innerHTML = '<p class="empty">No issues yet. The first one appears after the next scheduled run.</p>'; renderList(); return; }
+  const c = it.check, ok = !c.errors.length;
+  const probs = [...c.errors, ...c.warnings];
+  main.innerHTML = `<p class="date">${esc(fmtDate(it.id))}</p><h1>${esc(it.title)}</h1>${it.dek ? `<p class="dek">${esc(it.dek)}</p>` : ''}
+    <span class="check ${ok ? 'ok' : 'bad'}">${ok ? 'Style check passed: no emojis, dashes, hype words or exclamation marks' : c.errors.length + ' style problem(s) to fix before posting'}</span>
+    ${probs.length ? `<details class="problems"><summary>Show ${probs.length} note(s)</summary><ul>${probs.map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>` : ''}
+    <div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" id="tab-${k}" aria-selected="${k === state.tab}" aria-controls="panel" data-tab="${k}">${l}</button>`).join('')}</div>
+    <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-${state.tab}">${views[state.tab](it)}</div>`;
+  renderList();
+}
+
+function fromHash() {
+  const m = location.hash.match(/^#d-(\d{4}-\d{2}-\d{2})(?:-(\w+))?$/);
+  if (m && issues.some(i => i.id === m[1])) state.id = m[1];
+  if (m && m[2] && views[m[2]]) state.tab = m[2];
+  if (!views[state.tab]) state.tab = 'article';
+  render();
+}
+function go(id, tab) {
+  state.id = id; state.tab = tab;
+  try { localStorage.setItem('tb-tab', tab); } catch (e) {}
+  const h = `#d-${id}-${tab}`;
+  if (location.hash !== h) history.replaceState(null, '', h);
+  render();
+}
+
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
+async function copy(c) {
+  try {
+    if (c.html && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([c.html], {type:'text/html'}), 'text/plain': new Blob([c.text], {type:'text/plain'})})]);
+    } else { await navigator.clipboard.writeText(c.text); }
+    toast('Copied');
+  } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = c.text; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); toast(ok ? 'Copied' : 'Copy was blocked here. Select the text and copy it by hand.');
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-clip]'); if (b) { copy(clips[+b.dataset.clip]); return; }
+  const t = e.target.closest('[data-tab]'); if (t) { go(state.id, t.dataset.tab); return; }
+  const s = e.target.closest('[data-step]'); if (s) { step(+s.dataset.step); return; }
+  const a = e.target.closest('.issues a'); if (a) { e.preventDefault(); go(a.getAttribute('href').slice(3, 13), state.tab); window.scrollTo({top: 0}); }
+});
+function step(d) {
+  const strip = document.getElementById('strip'); if (!strip) return;
+  const w = strip.firstElementChild.getBoundingClientRect().width + 16;
+  strip.scrollBy({left: d * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input')) return;
+  if (state.tab === 'instagram' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { step(e.key === 'ArrowLeft' ? -1 : 1); }
+  const tab = e.target.closest && e.target.closest('[role=tab]');
+  if (tab && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const i = TABS.findIndex(([k]) => k === state.tab), n = TABS[(i + (e.key === 'ArrowLeft' ? -1 : 1) + TABS.length) % TABS.length][0];
+    go(state.id, n); document.getElementById('tab-' + n).focus();
+  }
+});
+document.getElementById('q').addEventListener('input', e => { state.q = e.target.value.trim(); renderList(); });
+window.addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Running an issue
+
+This is the procedure a scheduled run follows (Monday, Wednesday and Friday).
+Nothing is ever posted to a social platform. The run produces drafts and the app.
+
+1. Work out today's date (UTC). The issue folder is
+   `/mnt/project-files/tech-news-YYYY-MM-DD/`. If it already exists, stop
+   unless the person asked for a re-run.
+2. Find the previous issue folder and note its stories, so this issue covers
+   only what is new since then. A repeated story needs a material update and is
+   labelled as an update.
+3. Gather news published since the previous issue:
+   - The Hacker News front page (https://thehackernews.com/) is the primary source.
+     Open every candidate story, not just the headline.
+   - Then search the web for: actively exploited vulnerabilities, CISA KEV
+     additions, major breaches, major AI model releases and AI policy or
+     regulation, and large outages. Prefer the original source (vendor advisory,
+     company blog, regulator) over aggregators.
+4. Pick 5 to 8 stories. Critical first: actively exploited flaws and breaches,
+   then AI and policy events that change what readers should do, then the rest.
+   Check every number, version and date against the source.
+5. Write the five files following `WRITING_GUIDE.md`, including its file layout.
+6. Run `python news-digest/scripts/lint_issue.py /mnt/project-files/tech-news-YYYY-MM-DD`
+   and fix every error. Re-read the article once for flow: each story should say
+   what happened, who is affected, why it matters and what to do.
+7. Rebuild the app:
+   `python news-digest/scripts/build_app.py --issues /mnt/project-files --out /tmp/tech-brief/index.html`
+   then republish it to the Tech brief artifact (slug f542eeff-abbc-4bf7-86db-c577d26d470b,
+   https://claude.ai/artifact/XHasVY4NeRA8x8Acev6EpS) with publish_files, copying the
+   file under the working directory first.
+8. Reply in the project thread with the headline, the 3 most important stories
+   in one line each, and the app link.
