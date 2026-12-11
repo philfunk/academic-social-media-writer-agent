@@ -6,6 +6,8 @@ and what, if anything, they should do.
 
 ## Voice
 
+- Always English, even when the source is French or another language.
+  Translate quotes faithfully and mark them as translated.
 - Plain English. If a technical term is needed, explain it in the same sentence
   ("a zero-day, meaning a flaw the vendor had no time to fix before attackers used it").
 - Active voice. Name who did what: "Microsoft patched", not "a patch was released".

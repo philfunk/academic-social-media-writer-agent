@@ -1,6 +1,8 @@
 # Running an issue
 
-This is the procedure a scheduled run follows (Monday, Wednesday and Friday).
+This is the procedure a scheduled run follows (Monday, Wednesday and Friday at
+06:46 Luxembourg time). Every issue is written in English, whatever the language
+of the sources; translate quotes and say they are translated.
 Nothing is ever posted to a social platform. The run produces drafts and the app.
 
 1. Work out today's date (UTC). The issue folder is
@@ -12,6 +14,20 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
 3. Gather news published since the previous issue:
    - The Hacker News front page (https://thehackernews.com/) is the primary source.
      Open every candidate story, not just the headline.
+   - AI News (https://www.artificialintelligence-news.com/), for AI releases,
+     enterprise AI and AI security stories. Open each article.
+   - Reuters Technology (https://www.reuters.com/technology/). Reuters blocks
+     automated reading, so if the page will not open, find this week's Reuters
+     technology stories through web search (Reuters wire copy is republished by
+     outlets such as The Star and listed on Techmeme) and cite the reuters.com
+     link where one exists.
+   - Clement Domingo ("SaxX"), French ethical hacker:
+     https://fr.linkedin.com/in/clementdomingo. LinkedIn blocks automated
+     reading of profiles, so do not log in or work around it. Instead search the
+     web for his recent public posts, interviews and the leaks or attacks he has
+     flagged (French press such as Journal du Net, Next, Solutions Numeriques and
+     Blog du Moderateur quotes him often). Use what he reports as a lead, then
+     confirm it with a second source before it goes in the issue.
    - Then search the web for: actively exploited vulnerabilities, CISA KEV
      additions, major breaches, major AI model releases and AI policy or
      regulation, and large outages. Prefer the original source (vendor advisory,

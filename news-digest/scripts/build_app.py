@@ -17,7 +17,7 @@ from pathlib import Path
 from lint_issue import FILES, lint_folder
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEDULE = {"days": [1, 3, 5], "hour_utc": 6, "minute_utc": 46}
+SCHEDULE = {"days": [1, 3, 5], "hour": 6, "minute": 46, "tz": "Europe/Luxembourg"}
 
 # The institute website (polytechniccyber.institute) is a Lovable project whose
 # News page lists rows of public.posts. A post body is plain text, one paragraph

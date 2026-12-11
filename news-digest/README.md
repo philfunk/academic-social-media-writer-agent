@@ -44,5 +44,5 @@ connection apart from the web fonts.
 ## Schedule
 
 A Claude scheduled task runs `RUN.md` every Monday, Wednesday and Friday at
-06:46 UTC. The time is set in the scheduled task and mirrored in
+06:46 Luxembourg time (GMT+1 in winter). The time is set in the scheduled task and mirrored in
 `SCHEDULE` in `scripts/build_app.py`, which the app uses to show the next run.

@@ -146,11 +146,15 @@ const clips = [];
 const clip = (text, html) => { clips.push({text, html}); return clips.length - 1; };
 
 function nextRun() {
+  // The schedule is wall-clock time in s.tz; try both UTC offsets a European zone can have.
   const s = DATA.schedule; if (!s) return null;
   const now = new Date();
-  for (let i = 0; i < 8; i++) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, s.hour_utc, s.minute_utc));
-    if (s.days.includes(d.getUTCDay()) && d > now) return d;
+  const parts = d => Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: s.tz, weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(d).map(p => [p.type, p.value]));
+  const dayNum = {Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6};
+  for (let i = 0; i < 9; i++) for (const off of [-1, -2, 0, 1]) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, s.hour + off, s.minute));
+    const p = parts(d);
+    if (d > now && +p.hour === s.hour && +p.minute === s.minute && s.days.includes(dayNum[p.weekday])) return d;
   }
   return null;
 }
