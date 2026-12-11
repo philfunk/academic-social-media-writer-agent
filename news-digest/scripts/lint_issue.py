@@ -83,9 +83,55 @@ def check_text(name: str, text: str) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+LINK = re.compile(r"https?://[^\s)\]>\"']+")
+
+
+def article_links(folder: Path) -> set[str]:
+    path = folder / FILES["article"]
+    if not path.is_file():
+        return set()
+    return {u.rstrip(".,;:").split("#")[0].rstrip("/") for u in LINK.findall(path.read_text(encoding="utf-8"))}
+
+
+def check_repeats(folder: Path) -> tuple[list[str], list[str]]:
+    """Catch the same information twice: inside this issue and against earlier issues.
+
+    A source link that an earlier issue already used is an error, unless the
+    paragraph or list item that cites it again says it is an update.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    path = folder / FILES["article"]
+    if not path.is_file():
+        return errors, warnings
+    text = path.read_text(encoding="utf-8")
+    earlier: dict[str, str] = {}
+    for other in sorted(folder.parent.glob("tech-news-*")):
+        if other.is_dir() and other.name < folder.name:
+            for url in article_links(other):
+                earlier.setdefault(url, other.name)
+    blocks = re.split(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)", text)
+    seen_heads: dict[str, int] = {}
+    for n, line in enumerate(text.splitlines(), 1):
+        m = re.match(r"^#{2,3}\s+(?:\d+\.\s*)?(.*)", line)
+        if m:
+            key = re.sub(r"[^a-z0-9]+", " ", m.group(1).lower()).strip()
+            if key in seen_heads:
+                errors.append(f"{FILES['article']}:{n}: heading repeats line {seen_heads[key]}")
+            seen_heads.setdefault(key, n)
+    for url, issue in sorted(earlier.items()):
+        hits = [b for b in blocks if url in b]
+        if hits and not any(re.search(r"\bupdate", b, re.I) for b in hits):
+            errors.append(f"{FILES['article']}: {url} was already covered in {issue}; drop it or label the item as an update")
+    return errors, warnings
+
+
 def lint_folder(folder: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
+    e, w = check_repeats(folder)
+    errors += e
+    warnings += w
     if not re.fullmatch(r"tech-news-\d{4}-\d{2}-\d{2}", folder.name):
         errors.append(f"{folder.name}: folder must be named tech-news-YYYY-MM-DD")
     for key, filename in FILES.items():

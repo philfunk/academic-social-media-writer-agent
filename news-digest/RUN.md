@@ -8,9 +8,10 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
 1. Work out today's date (UTC). The issue folder is
    `/mnt/project-files/tech-news-YYYY-MM-DD/`. If it already exists, stop
    unless the person asked for a re-run.
-2. Find the previous issue folder and note its stories, so this issue covers
-   only what is new since then. A repeated story needs a material update and is
-   labelled as an update.
+2. Read every earlier issue's article and list the events and source links it
+   already covered. This issue covers only what is new. An event that was
+   already covered comes back only with a real new development, in one item
+   labelled "Update", and says only what changed.
 3. Gather news published since the previous issue:
    - The Hacker News front page (https://thehackernews.com/) is the primary source.
      Open every candidate story, not just the headline.
@@ -32,6 +33,11 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
      flagged (French press such as Journal du Net, Next, Solutions Numeriques and
      Blog du Moderateur quotes him often). Use what he reports as a lead, then
      confirm it with a second source before it goes in the issue.
+   - The Cyber Security Hub on LinkedIn:
+     https://uk.linkedin.com/company/the-cyber-security-hub. LinkedIn blocks
+     automated reading here too, so search the web for what it has shared
+     recently and go to the original report behind each post. Cite the original,
+     not the LinkedIn post.
    - Then search the web for: actively exploited vulnerabilities, CISA KEV
      additions, major breaches, major AI model releases and AI policy or
      regulation, and large outages. Prefer the original source (vendor advisory,
@@ -54,7 +60,8 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    twice. Then derive the four platform versions from that one article, following
    `WRITING_GUIDE.md` and its file layout.
 6. Run `python news-digest/scripts/lint_issue.py /mnt/project-files/tech-news-YYYY-MM-DD`
-   and fix every error. Re-read the article once for flow: each story should say
+   and fix every error. It also fails when a heading repeats inside the issue
+   or when a source link from an earlier issue appears again without "Update". Re-read the article once for flow: each story should say
    what happened, who is affected, why it matters and what to do.
 7. Rebuild the app:
    `python news-digest/scripts/build_app.py --issues /mnt/project-files --out /tmp/tech-brief/index.html`

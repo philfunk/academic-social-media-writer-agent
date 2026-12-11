@@ -69,3 +69,27 @@ def test_news_post_is_plain_text_and_safely_quoted():
 
 def test_slug_cuts_on_a_word_boundary():
     assert build_app.slugify("alpha beta gamma delta", 13) == "alpha-beta"
+
+
+def test_repeat_check_flags_stories_from_earlier_issues(tmp_path):
+    import shutil
+    old = tmp_path / "tech-news-2026-12-11"
+    new = tmp_path / "tech-news-2026-12-14"
+    shutil.copytree(SAMPLE, old)
+    shutil.copytree(SAMPLE, new)
+    errors, _ = lint_issue.lint_folder(new)
+    assert any("already covered in tech-news-2026-12-11" in e for e in errors)
+    errors_old, _ = lint_issue.lint_folder(old)
+    assert errors_old == []
+
+
+def test_repeat_check_allows_labelled_updates(tmp_path):
+    old = tmp_path / "tech-news-2026-12-11"
+    new = tmp_path / "tech-news-2026-12-14"
+    for d, body in ((old, "## Fortinet\n\nFirst report. https://example.com/a\n"),
+                    (new, "## Fortinet update\n\nUpdate: a fix shipped. https://example.com/a\n\n## Fortinet update\n\nAgain.\n")):
+        d.mkdir()
+        (d / "01-core-article.md").write_text("# T\n\n" + body, encoding="utf-8")
+    errors, _ = lint_issue.check_repeats(new)
+    assert not any("already covered" in e for e in errors)
+    assert any("heading repeats" in e for e in errors)
