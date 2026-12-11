@@ -16,6 +16,10 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
      Open every candidate story, not just the headline.
    - AI News (https://www.artificialintelligence-news.com/), for AI releases,
      enterprise AI and AI security stories. Open each article.
+   - GeekWire (https://www.geekwire.com/), for cloud, big tech and AI
+     infrastructure news.
+   - Rest of World (https://restofworld.org/), for technology news outside the
+     US and Europe. Use it to keep the issue global.
    - Reuters Technology (https://www.reuters.com/technology/). Reuters blocks
      automated reading, so if the page will not open, find this week's Reuters
      technology stories through web search (Reuters wire copy is republished by
@@ -32,9 +36,18 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
      additions, major breaches, major AI model releases and AI policy or
      regulation, and large outages. Prefer the original source (vendor advisory,
      company blog, regulator) over aggregators.
-4. Pick 5 to 8 stories. Critical first: actively exploited flaws and breaches,
-   then AI and policy events that change what readers should do, then the rest.
-   Check every number, version and date against the source.
+4. Filter down to the most important news worldwide. Pick 5 to 8 stories, and
+   rank every candidate by:
+   - Reach: how many people, organisations or countries it affects.
+   - Urgency: does a reader need to act now (patch, change a setting, check exposure)?
+   - Consequence: does it change rules, markets or how technology is built or used?
+   - Confirmation: is it reported by at least two independent sources?
+   Actively exploited flaws and major breaches come first, then AI and policy
+   events that change what readers should do, then the rest. Cover more than one
+   region when the news supports it: an issue that only covers the US is a sign
+   the filter missed something. Drop product launches, funding rounds and
+   opinion pieces unless they meet the bar above, and leave out anything that
+   only one source reports. Check every number, version and date against the source.
 5. Write the five files following `WRITING_GUIDE.md`, including its file layout.
 6. Run `python news-digest/scripts/lint_issue.py /mnt/project-files/tech-news-YYYY-MM-DD`
    and fix every error. Re-read the article once for flow: each story should say
