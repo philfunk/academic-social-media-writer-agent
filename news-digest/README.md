@@ -3,7 +3,20 @@
 A plain-English roundup of critical security, AI and tech news, compiled three
 times a week and adapted for LinkedIn, Substack, Instagram and Reddit. The app
 shows every issue and lets you copy each platform version with one click.
-Nothing is posted automatically.
+Nothing is posted to social platforms automatically.
+
+## Publishing to the institute website
+
+Each issue has a "Publish to institute News" button. It adds the core article,
+as plain paragraphs, to the News page of polytechniccyber.institute (a Lovable
+project; News lists the rows of its `public.posts` table, and each post lives at
+`/blog/<slug>`). The button only works when the app is open on claude.ai by
+someone whose Lovable connector can reach that project. It checks first whether
+the issue is already live, shows the title, summary and address, and publishes
+only when you press "Publish now". Publishing twice does nothing, because the
+slug is unique. The scheduled run never presses it.
+
+To take a post down, ask Claude in the project thread to delete the row by slug.
 
 ## What is here
 

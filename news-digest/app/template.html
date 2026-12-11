@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech brief</title>
-<meta name="claude:search" content="A reading and publishing desk for a plain-English tech and security news brief that is compiled three times a week. Pick an issue, read the full article, and copy ready-made versions for LinkedIn, Substack, Instagram carousel slides and Reddit. Looks like a calm newsroom app with an issue list on the left and tabs for each platform.">
+<meta name="claude:search" content="A reading and publishing desk for a plain-English tech and security news brief that is compiled three times a week. Pick an issue, read the full article, and copy ready-made versions for LinkedIn, Substack, Instagram carousel slides and Reddit, or publish an issue to a website news page. Looks like a calm newsroom app with an issue list on the left and tabs for each platform.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,14 @@ details.problems{margin-top:8px;font-size:14px}details.problems li{color:var(--w
 .version:first-of-type{border:0;margin:0;padding:0}
 .chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--bg);margin-bottom:8px}
 .rtitle{font-size:20px;font-family:"Space Grotesk",sans-serif;margin:0 0 6px}
+.head-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pub{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--pink);border-radius:12px;padding:20px clamp(16px,3vw,28px);max-width:820px}
+.pub h2{font-size:20px;margin:0 0 6px}
+.pub dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 14px;margin:14px 0;font-size:15px}
+.pub dt{color:var(--soft)}.pub dd{margin:0;overflow-wrap:anywhere}
+.pub .msg{min-height:1.6em;margin:10px 0 0;font-size:15px}
+.pub .msg.ok{color:var(--ok)}.pub .msg.bad{color:var(--warn)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .empty{padding:60px 0;color:var(--soft)}
@@ -214,10 +222,13 @@ function render() {
   const c = it.check, ok = !c.errors.length;
   const probs = [...c.errors, ...c.warnings];
   main.innerHTML = `<p class="date">${esc(fmtDate(it.id))}</p><h1>${esc(it.title)}</h1>${it.dek ? `<p class="dek">${esc(it.dek)}</p>` : ''}
-    <span class="check ${ok ? 'ok' : 'bad'}">${ok ? 'Style check passed: no emojis, dashes, hype words or exclamation marks' : c.errors.length + ' style problem(s) to fix before posting'}</span>
+    <div class="head-actions"><span class="check ${ok ? 'ok' : 'bad'}">${ok ? 'Style check passed: no emojis, dashes, hype words or exclamation marks' : c.errors.length + ' style problem(s) to fix before posting'}</span>
+    ${it.news ? `<button class="btn" id="pubOpen" ${ok ? '' : 'disabled title="Fix the style problems first"'}>Publish to institute News</button>` : ''}</div>
+    <div id="pubBox"></div>
     ${probs.length ? `<details class="problems"><summary>Show ${probs.length} note(s)</summary><ul>${probs.map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>` : ''}
     <div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" id="tab-${k}" aria-selected="${k === state.tab}" aria-controls="panel" data-tab="${k}">${l}</button>`).join('')}</div>
     <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-${state.tab}">${views[state.tab](it)}</div>`;
+  renderPub(it);
   renderList();
 }
 
@@ -236,6 +247,61 @@ function go(id, tab) {
   render();
 }
 
+const pubState = {};
+let mcpPromise = null;
+const getMcp = () => mcpPromise || (mcpPromise = (window.claude && window.claude.use ? window.claude.use('mcp') : Promise.resolve(null)).catch(() => null));
+const SITE = DATA.site || {};
+function pubMsg(text, kind) { const m = document.getElementById('pubMsg'); if (m) { m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); } }
+function errText(e, writing) {
+  const code = e && e.code;
+  if (code === 'server_not_connected' || code === 'selection_required') return 'Lovable is not connected for you. Add or connect it in claude.ai Settings, Connectors, then try again.';
+  if (code === 'needs_reauth') return 'Your Lovable sign-in has expired. Reconnect it in claude.ai Settings, Connectors, then try again.';
+  if (code === 'approval_required' || code === 'consent_required') return 'This page needs your permission to use Lovable. Press the button again and choose Allow.';
+  if (code === 'not_in_manifest' || code === 'blocked_by_policy') return 'This page is not allowed to use Lovable for you. Allow it for this page in claude.ai, or ask Claude in the project thread to publish.';
+  if (code === 'held_export' && e.message) return e.message;
+  if (writing) return 'The site did not confirm the post. Check the News page before trying again, because it may already be there.';
+  return 'Could not reach the site just now (' + (code || 'unknown error') + '). Try again in a moment.';
+}
+function renderPub(it) {
+  const box = document.getElementById('pubBox'); if (!box) return;
+  const st = pubState[it.id];
+  if (!st || !st.open) { box.innerHTML = ''; return; }
+  const n = it.news, live = st.status === 'published';
+  box.innerHTML = `<section class="pub" aria-labelledby="pubH"><h2 id="pubH">${live ? 'Published on the institute site' : 'Publish this issue to the News page'}</h2>
+    <p class="meta" style="margin:0">${live ? 'This issue is live on the News page.' : 'The core article goes to ' + esc(SITE.name || 'the institute site') + ' as a public post, in plain paragraphs. It is visible to everyone within about a minute.'}</p>
+    <dl><dt>Title</dt><dd>${esc(n.title)}</dd><dt>Summary</dt><dd>${esc(n.excerpt)}</dd><dt>Length</dt><dd>${n.words.toLocaleString()} words, ${n.minutes} min read</dd>
+    <dt>Address</dt><dd><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.url.replace('https://', ''))}</a></dd></dl>
+    <div class="btns">${live ? `<a class="btn" href="${esc(SITE.news_url || n.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open the News page</a>`
+      : `<button class="btn" id="pubGo" ${st.busy || st.status === 'checking' ? 'disabled' : ''}>Publish now</button>`}<button class="btn ghost" id="pubClose">Close</button></div>
+    <p class="msg" id="pubMsg" role="status" aria-live="polite"></p></section>`;
+  if (st.msg) pubMsg(st.msg, st.kind);
+}
+function setPub(it, patch) { pubState[it.id] = Object.assign(pubState[it.id] || {}, patch); if (state.id === it.id) renderPub(it); }
+async function checkPub(it) {
+  setPub(it, {status: 'checking', msg: 'Checking whether this issue is already on the site.', kind: ''});
+  const mcp = await getMcp();
+  if (!mcp) { setPub(it, {status: 'unavailable', msg: 'Publishing works when this app is open on claude.ai and you are signed in. You can also ask Claude in the project thread to publish it.', kind: 'bad'}); return; }
+  try {
+    const r = await mcp.callTool('Lovable', 'query_database', {project_id: SITE.project_id, sql: it.news.check_sql}, {cache: false});
+    const rows = (r.payload && r.payload.rows) || [];
+    if (rows.length) setPub(it, {status: 'published', msg: 'Already on the site since ' + new Date(rows[0].published_at).toLocaleString() + '.', kind: 'ok'});
+    else setPub(it, {status: 'ready', msg: 'Not on the site yet. Read the summary above, then publish.', kind: ''});
+  } catch (e) { setPub(it, {status: 'ready', msg: errText(e, false), kind: 'bad'}); }
+}
+async function doPub(it) {
+  const mcp = await getMcp();
+  if (!mcp) { checkPub(it); return; }
+  setPub(it, {busy: true, msg: 'Publishing.', kind: ''});
+  try {
+    const r = await mcp.callTool('Lovable', 'query_database', {project_id: SITE.project_id, sql: it.news.insert_sql}, {cache: false});
+    const rows = (r.payload && r.payload.rows) || [];
+    setPub(it, {busy: false, status: 'published', msg: rows.length ? 'Published. It shows on the News page within about a minute.' : 'This issue was already on the site, so nothing changed.', kind: 'ok'});
+  } catch (e) {
+    setPub(it, {busy: false, msg: errText(e, true), kind: 'bad'});
+    if (!['approval_required', 'consent_required', 'not_in_manifest', 'blocked_by_policy', 'server_not_connected', 'needs_reauth'].includes(e && e.code)) setTimeout(() => checkPub(it), 1500);
+  }
+}
+
 let toastT;
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
 async function copy(c) {
@@ -252,6 +318,10 @@ async function copy(c) {
 }
 
 document.addEventListener('click', e => {
+  const cur = issues.find(i => i.id === state.id);
+  if (e.target.closest('#pubOpen') && cur) { setPub(cur, {open: true}); if (pubState[cur.id].status !== 'published') checkPub(cur); return; }
+  if (e.target.closest('#pubGo') && cur) { doPub(cur); return; }
+  if (e.target.closest('#pubClose') && cur) { setPub(cur, {open: false}); return; }
   const b = e.target.closest('[data-clip]'); if (b) { copy(clips[+b.dataset.clip]); return; }
   const t = e.target.closest('[data-tab]'); if (t) { go(state.id, t.dataset.tab); return; }
   const s = e.target.closest('[data-step]'); if (s) { step(+s.dataset.step); return; }

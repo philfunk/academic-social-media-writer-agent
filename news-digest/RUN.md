@@ -25,8 +25,9 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    what happened, who is affected, why it matters and what to do.
 7. Rebuild the app:
    `python news-digest/scripts/build_app.py --issues /mnt/project-files --out /tmp/tech-brief/index.html`
-   then republish it to the Tech brief artifact (slug f542eeff-abbc-4bf7-86db-c577d26d470b,
+   then republish it to the Tech brief artifact (slug f542eeff-abbc-4bf7-86db-c577d26d470b, which declares the Lovable query_database tool,
    https://claude.ai/artifact/XHasVY4NeRA8x8Acev6EpS) with publish_files, copying the
    file under the working directory first.
-8. Reply in the project thread with the headline, the 3 most important stories
+8. Do not publish to the institute website. Phil does that with the button in the app.
+9. Reply in the project thread with the headline, the 3 most important stories
    in one line each, and the app link.

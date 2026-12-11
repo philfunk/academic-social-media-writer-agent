@@ -49,3 +49,23 @@ def test_build_parses_every_platform(tmp_path):
     start = html.index('type="application/json">') + len('type="application/json">')
     data = json.loads(html[start: html.index("</script>", start)])
     assert data["schedule"]["days"] == [1, 3, 5]
+
+
+def test_news_post_is_plain_text_and_safely_quoted():
+    article = (
+        "## The short version\n\nA paragraph with **bold**, a [link](https://x.org) and $pci0$.\n\n"
+        "- **Item.** One\n- Two\n\n---\nCompiled today. Draft for review."
+    )
+    post = build_app.news_post("2026-12-11", "A title, with: punctuation's marks", article, "Short summary.")
+    assert post["slug"] == "tech-brief-2026-12-11-a-title-with-punctuation-s-marks"
+    assert post["excerpt"] == "Short summary."
+    assert post["url"].endswith(post["slug"])
+    sql = post["insert_sql"]
+    assert "Draft for review" not in sql and "**" not in sql and "##" not in sql
+    assert "link (https://x.org)" in sql
+    # The text contains $pci0$, so the quoting tag must move on to one that does not occur.
+    assert "$pci1$" in sql and "ON CONFLICT (slug) DO NOTHING" in sql
+
+
+def test_slug_cuts_on_a_word_boundary():
+    assert build_app.slugify("alpha beta gamma delta", 13) == "alpha-beta"
