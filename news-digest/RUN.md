@@ -57,7 +57,8 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
 5. Compile the selected stories from all sources into one article
    (`01-core-article.md`). When several sources cover the same event, merge them
    into a single story and list every source under it; never run the same event
-   twice. Then derive the four platform versions from that one article, following
+   twice. Every story ends with a "What to do" line, and the article has a
+   "Tips and tricks" section (see `WRITING_GUIDE.md`). Then derive the four platform versions from that one article, following
    `WRITING_GUIDE.md` and its file layout.
 6. Run `python news-digest/scripts/format_sources.py /mnt/project-files/tech-news-YYYY-MM-DD`
    to put every source in one A to Z list at the end of the article and the

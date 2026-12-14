@@ -151,6 +151,12 @@ def lint_folder(folder: Path) -> tuple[list[str], list[str]]:
     for fname in (FILES["article"], FILES["substack"]):
         if (folder / fname).is_file():
             errors += check_sources(fname, (folder / fname).read_text(encoding="utf-8"))
+    # From 15 December 2026 every issue must carry practical tips for readers.
+    m = re.search(r"\d{4}-\d{2}-\d{2}", folder.name)
+    art = folder / FILES["article"]
+    if m and m.group() >= "2026-12-15" and art.is_file():
+        if not re.search(r"^##\s+Tips", art.read_text(encoding="utf-8"), re.M | re.I):
+            errors.append(f"{FILES['article']}: missing a '## Tips and tricks' section")
     e, w = check_repeats(folder)
     errors += e
     warnings += w

@@ -1,5 +1,9 @@
 # Writing guide for the tech brief
 
+The goal: a compiled article about critical tech news that is useful to the
+reader. Every critical problem it raises comes with what to do about it, and
+every issue ends with practical tips and tricks.
+
 Every issue is written for a busy, smart reader who is not a specialist.
 The goal is that they finish it knowing what happened, why it matters to them,
 and what, if anything, they should do.
@@ -41,8 +45,14 @@ and what, if anything, they should do.
 2. One section per story, most urgent first. Each story answers in order:
    what happened, who is affected, why it matters, what to do now.
    No source lists inside the stories.
-3. A short "What to watch next" paragraph.
-4. `## Sources` as the last section: every source of the issue in one list,
+3. `## Tips and tricks`: 4 to 6 practical tips the reader can use this week,
+   each tied to a problem in this issue. Mix tips for everyone (spotting a
+   phishing email that quotes a real booking, checking a device update) with
+   tips for people who run systems (a command, a setting, a log to check).
+   Each tip is one short paragraph or list item: the action first, then why it
+   helps. Concrete steps only, no general advice like "stay vigilant".
+4. A short "What to watch next" paragraph.
+5. `## Sources` as the last section: every source of the issue in one list,
    one line each as `- [Headline (Outlet)](link)`, sorted A to Z by that text,
    with no duplicates. `scripts/format_sources.py` does this for you, and the
    same applies to the Substack article.

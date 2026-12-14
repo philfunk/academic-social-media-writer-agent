@@ -110,3 +110,11 @@ def test_format_sources_moves_merges_and_sorts():
     assert out.rstrip().endswith("Draft for review.")
     assert lint_issue.check_sources("x.md", out) == []
     assert lint_issue.check_sources("x.md", text)
+
+
+def test_tips_section_required_from_mid_december(tmp_path):
+    import shutil
+    new = tmp_path / "tech-news-2026-12-16"
+    shutil.copytree(SAMPLE, new)
+    errors, _ = lint_issue.lint_folder(new)
+    assert any("Tips and tricks" in e for e in errors)
