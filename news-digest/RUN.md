@@ -67,6 +67,10 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    or when a source link from an earlier issue appears again without "Update". Re-read the article once for flow: each story should say
    what happened, who is affected, why it matters and what to do.
 7. Rebuild the app:
+   If kokoro-onnx and its model files are available (KOKORO_MODEL, KOKORO_VOICES),
+   first run `python news-digest/scripts/make_podcast.py <issue folder>` so the
+   Listen buttons play a recorded episode. If not, skip it; the app falls back to
+   the browser's voice. When publishing, include the audio/ folder next to index.html.
    `python news-digest/scripts/build_app.py --issues /mnt/project-files --out /tmp/tech-brief/index.html`
    then republish it (the artifact is public: pass shared_live "public" and
    artifact_title "Tech brief") to the Tech brief artifact (slug f542eeff-abbc-4bf7-86db-c577d26d470b, which declares the Lovable query_database tool,

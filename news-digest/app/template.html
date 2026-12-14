@@ -93,6 +93,24 @@ details.problems{margin-top:8px;font-size:14px}details.problems li{color:var(--w
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.rail{border:0;padding-bottom:0}.issues{display:flex;gap:6px;overflow-x:auto}.issues li{flex:0 0 240px}.rail h2{margin-top:14px}}
 @media(max-width:600px){.field{grid-template-columns:minmax(0,1fr) auto}.field .k{grid-column:1/-1}}
+.story-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0 6px;padding:12px 0 0;border-top:1px dashed var(--line)}
+.story-tools .lbl{font-size:13px;color:var(--muted,inherit);opacity:.75;margin-right:2px}
+.share{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.share a,.share button,.listen{font:500 13px Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.share a:hover,.share button:hover,.listen:hover{border-color:var(--ink)}
+.listen{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.listen[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.player{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(6,34,46,.18);padding:12px 14px;display:none;z-index:20}
+.player.on{display:block}
+.player .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.player .now{flex:1 1 220px;min-width:0}
+.player .now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player select{font:14px Inter,sans-serif;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:4px 6px;max-width:190px}
+.player .prog{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.player .prog i{display:block;height:100%;width:0;background:var(--pink)}
+.player .btn{min-height:36px;padding:6px 12px}
+body.playing .main{padding-bottom:150px}
+@media print{.story-tools,.player{display:none}}
 </style>
 </head>
 <body>
@@ -110,6 +128,20 @@ details.problems{margin-top:8px;font-size:14px}details.problems li{color:var(--w
   <main class="main" id="main"><p class="empty">Loading the latest issue.</p></main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<section class="player" id="player" aria-label="Podcast player">
+  <div class="row">
+    <div class="now"><span class="meta" id="plKind">Listening</span><b id="plTitle"></b></div>
+    <button class="btn" id="plToggle">Pause</button>
+    <button class="btn ghost" id="plPrev" aria-label="Back one paragraph">Back</button>
+    <button class="btn ghost" id="plNext" aria-label="Skip one paragraph">Skip</button>
+    <label class="meta" for="plRate">Speed</label>
+    <select id="plRate"><option>0.8</option><option>0.9</option><option selected>1</option><option>1.15</option><option>1.3</option><option>1.5</option></select>
+    <select id="plVoice" aria-label="Voice"></select>
+    <button class="btn ghost" id="plStop">Close</button>
+  </div>
+  <div class="prog"><i id="plProg"></i></div>
+</section>
+<audio id="plAudio" preload="none"></audio>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 {
@@ -172,9 +204,16 @@ const noteBlock = n => n ? `<p class="note">${esc(n)}</p>` : '';
 const views = {
   article(it) {
     const w = words(it.article);
+    const byN = Object.fromEntries((it.stories || []).map(s => [s.n, s]));
+    const body = it.article.split(/^(?=## )/m).map(part => {
+      const m = part.match(/^## (\d+)\.\s/), st = m && byN[+m[1]];
+      if (!st) return md(part);
+      return md(part).replace(/^<h3>/, `<h3 id="s-${st.n}">`) + storyTools(it, st);
+    }).join('\n');
     return `<div class="bar"><span class="meta">${w.toLocaleString()} words, about ${Math.max(1, Math.round(w / 230))} minutes to read</span>
-      <div class="btns">${copyBtn('Copy as Markdown', '# ' + it.title + '\n\n' + it.article, null, true)}${copyBtn('Copy formatted', plain(it.article), '<h1>' + esc(it.title) + '</h1>' + md(it.article))}</div></div>
-      <article class="prose">${md(it.article)}</article>`;
+      <div class="btns">${listenBtn(it, 0, 'Listen to the whole issue')}${copyBtn('Copy as Markdown', '# ' + it.title + '\n\n' + it.article, null, true)}${copyBtn('Copy formatted', plain(it.article), '<h1>' + esc(it.title) + '</h1>' + md(it.article))}</div></div>
+      <article class="prose">${body}</article>
+      <div class="story-tools" aria-label="Share this issue"><span class="lbl">Share this issue</span>${shareLinks(it, null)}</div>`;
   },
   linkedin(it) {
     const t = plain(it.linkedin.body);
@@ -237,13 +276,16 @@ function render() {
 }
 
 function fromHash() {
-  const m = location.hash.match(/^#d-(\d{4}-\d{2}-\d{2})(?:-(\w+))?$/);
+  const m = location.hash.match(/^#d-(\d{4}-\d{2}-\d{2})(?:-([a-z]+))?(?:-s(\d+))?$/);
   if (m && issues.some(i => i.id === m[1])) state.id = m[1];
   if (m && m[2] && views[m[2]]) state.tab = m[2];
   if (!views[state.tab]) state.tab = 'article';
   render();
+  const target = m && m[3] && document.getElementById('s-' + m[3]);
+  if (target) target.scrollIntoView();
 }
 function go(id, tab) {
+  if (id !== state.id) stopPlayer();
   state.id = id; state.tab = tab;
   try { localStorage.setItem('tb-tab', tab); } catch (e) {}
   const h = `#d-${id}-${tab}`;
@@ -280,7 +322,7 @@ function renderPub(it) {
     <p class="msg" id="pubMsg" role="status" aria-live="polite"></p></section>`;
   if (st.msg) pubMsg(st.msg, st.kind);
 }
-function setPub(it, patch) { pubState[it.id] = Object.assign(pubState[it.id] || {}, patch); if (state.id === it.id) renderPub(it); }
+function setPub(it, patch) { const was = (pubState[it.id] || {}).status; pubState[it.id] = Object.assign(pubState[it.id] || {}, patch); if (state.id !== it.id) return; if (patch.status === 'published' && was !== 'published' && state.tab === 'article') render(); else renderPub(it); }
 async function checkPub(it) {
   setPub(it, {status: 'checking', msg: 'Checking whether this issue is already on the site.', kind: ''});
   const mcp = await getMcp();
@@ -306,6 +348,135 @@ async function doPub(it) {
   }
 }
 
+
+// Share links: each opens the platform's own share dialog in a new tab, so
+// nothing is posted until the reader confirms there. Pattern from
+// sharingbuttons.io (github.com/mxstbr/sharingbuttons.io, MIT): plain links, no scripts.
+function shareUrl(it, st) {
+  const ps = pubState[it.id];
+  if (ps && ps.status === 'published' && it.news) return it.news.url;
+  return (SITE.app_url || location.href.split('#')[0]) + `#d-${it.id}-article` + (st ? `-s${st.n}` : '');
+}
+function shareLinks(it, st) {
+  const url = shareUrl(it, st);
+  const title = st ? st.title.replace(/^Update:\s*/i, '') : it.title;
+  const text = st ? `${title}. ${st.summary}` : `${it.title}. ${it.dek || ''}`.trim();
+  const u = encodeURIComponent(url), t = encodeURIComponent(title), x = encodeURIComponent(text);
+  const nets = [
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+    ['X', `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${u}`],
+    ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+    ['Reddit', `https://www.reddit.com/submit?url=${u}&title=${t}`],
+    ['WhatsApp', `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`],
+    ['Bluesky', `https://bsky.app/intent/compose?text=${encodeURIComponent(title + ' ' + url)}`],
+    ['Email', `mailto:?subject=${t}&body=${encodeURIComponent(text + '\n\n' + url)}`],
+  ];
+  return `<span class="share">${nets.map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${esc(title)} on ${n}">${n}</a>`).join('')}` +
+    `<button type="button" data-copylink="${esc(url)}">Copy link</button>` +
+    (navigator.share ? `<button type="button" data-nshare="${esc(JSON.stringify({title, text, url}))}">More</button>` : '') + `</span>`;
+}
+function listenBtn(it, n, label) {
+  const on = player.key === `${it.id}:${n}` && player.active;
+  return `<button type="button" class="listen" data-listen="${n}" aria-pressed="${on}">${esc(on ? 'Playing' : label)}</button>`;
+}
+function storyTools(it, st) {
+  return `<div class="story-tools">${listenBtn(it, st.n, 'Listen as podcast')}<span class="lbl">Share</span>${shareLinks(it, st)}</div>`;
+}
+
+// Podcast player. Plays a pre-rendered episode (Kokoro, open source, see
+// scripts/make_podcast.py) when the issue ships one; otherwise reads the same
+// script with the browser's built-in speech engine (Web Speech API).
+const player = {key: '', active: false, paused: false, paras: [], i: 0, mode: ''};
+const synth = window.speechSynthesis;
+const el = id => document.getElementById(id);
+function voices() {
+  if (!synth) return [];
+  const v = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+  const score = v => (/natural|neural|premium|enhanced|google|online/i.test(v.name) ? 0 : 1) + (/en-GB|en-US/i.test(v.lang) ? 0 : .5);
+  return v.sort((a, b) => score(a) - score(b));
+}
+function fillVoices() {
+  const sel = el('plVoice'), vs = voices();
+  let saved = ''; try { saved = localStorage.getItem('tb-voice') || ''; } catch (e) {}
+  sel.innerHTML = vs.map(v => `<option value="${esc(v.name)}" ${v.name === saved ? 'selected' : ''}>${esc(v.name.replace(/^Microsoft |^Google /, ''))}</option>`).join('');
+  sel.hidden = player.mode !== 'speech' || !vs.length;
+}
+if (synth) { synth.onvoiceschanged = fillVoices; }
+function playerUi() {
+  el('player').classList.toggle('on', player.active); document.body.classList.toggle('playing', player.active);
+  el('plToggle').textContent = player.paused ? 'Play' : 'Pause';
+  const n = player.paras.length || 1;
+  if (player.mode === 'speech') el('plProg').style.width = Math.round(player.i / n * 100) + '%';
+  el('plPrev').hidden = el('plNext').hidden = player.mode !== 'speech';
+  document.querySelectorAll('[data-listen]').forEach(b => {
+    const on = player.active && player.key === `${state.id}:${b.dataset.listen}`;
+    b.setAttribute('aria-pressed', on); b.textContent = on ? 'Playing' : (b.dataset.listen === '0' ? 'Listen to the whole issue' : 'Listen as podcast');
+  });
+}
+function speakFrom(i) {
+  synth.cancel();
+  player.i = i; player.paused = false;
+  if (i >= player.paras.length) { stopPlayer(); return; }
+  const u = new SpeechSynthesisUtterance(player.paras[i]);
+  const v = voices().find(v => v.name === el('plVoice').value) || voices()[0];
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+  u.rate = +el('plRate').value;
+  const key = player.key;
+  u.onend = () => { if (player.active && player.key === key && !player.paused && player.i === i) speakFrom(i + 1); };
+  synth.speak(u); playerUi();
+}
+function chunks(script) {
+  // Short pieces keep long episodes from stalling in some browsers.
+  const out = [];
+  for (const p of script.split(/\n\n+/)) {
+    const sents = p.match(/[^.?!]+[.?!]+["')]*\s*|[^.?!]+$/g) || [p];
+    let cur = '';
+    for (const s of sents) { if ((cur + s).length > 260 && cur) { out.push(cur.trim()); cur = ''; } cur += s; }
+    if (cur.trim()) out.push(cur.trim());
+  }
+  return out;
+}
+function startPlayer(it, n) {
+  const st = n ? (it.stories || []).find(s => s.n === n) : null;
+  const key = `${it.id}:${n}`;
+  if (player.active && player.key === key) { togglePlayer(); return; }
+  stopPlayer();
+  const src = n ? (it.audio && it.audio.stories[String(n)]) : (it.audio && it.audio.full);
+  Object.assign(player, {key, active: true, paused: false, i: 0, paras: chunks(st ? st.script : it.podcast)});
+  el('plTitle').textContent = st ? st.title : it.title;
+  if (src) {
+    player.mode = 'audio'; el('plKind').textContent = 'Podcast episode';
+    const a = el('plAudio'); a.src = src; a.playbackRate = +el('plRate').value;
+    a.play().catch(() => { player.paused = true; playerUi(); });
+  } else if (synth) {
+    player.mode = 'speech'; el('plKind').textContent = 'Read aloud by your browser';
+    fillVoices(); speakFrom(0);
+  } else { player.active = false; toast('This browser cannot read aloud. Try Chrome, Edge or Safari.'); }
+  fillVoices(); playerUi();
+}
+function togglePlayer() {
+  if (!player.active) return;
+  if (player.mode === 'audio') { const a = el('plAudio'); if (a.paused) { a.play(); player.paused = false; } else { a.pause(); player.paused = true; } }
+  else if (player.paused) speakFrom(player.i);
+  else { player.paused = true; synth.cancel(); }
+  playerUi();
+}
+function stopPlayer() {
+  if (synth) synth.cancel();
+  const a = el('plAudio'); a.pause(); a.removeAttribute('src');
+  Object.assign(player, {active: false, paused: false, key: '', paras: [], i: 0});
+  el('plProg').style.width = '0'; playerUi();
+}
+el('plAudio').addEventListener('timeupdate', e => { const a = e.target; if (a.duration) el('plProg').style.width = (a.currentTime / a.duration * 100) + '%'; });
+el('plAudio').addEventListener('ended', stopPlayer);
+el('plToggle').addEventListener('click', togglePlayer);
+el('plStop').addEventListener('click', stopPlayer);
+el('plPrev').addEventListener('click', () => player.mode === 'speech' && speakFrom(Math.max(0, player.i - 1)));
+el('plNext').addEventListener('click', () => player.mode === 'speech' && speakFrom(player.i + 1));
+el('plRate').addEventListener('change', e => { if (player.mode === 'audio') el('plAudio').playbackRate = +e.target.value; else if (player.active && !player.paused) speakFrom(player.i); });
+el('plVoice').addEventListener('change', e => { try { localStorage.setItem('tb-voice', e.target.value); } catch (x) {} if (player.active && !player.paused) speakFrom(player.i); });
+window.addEventListener('pagehide', () => synth && synth.cancel());
+
 let toastT;
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
 async function copy(c) {
@@ -326,6 +497,9 @@ document.addEventListener('click', e => {
   if (e.target.closest('#pubOpen') && cur) { setPub(cur, {open: true}); if (pubState[cur.id].status !== 'published') checkPub(cur); return; }
   if (e.target.closest('#pubGo') && cur) { doPub(cur); return; }
   if (e.target.closest('#pubClose') && cur) { setPub(cur, {open: false}); return; }
+  const l = e.target.closest('[data-listen]'); if (l && cur) { startPlayer(cur, +l.dataset.listen); return; }
+  const cl = e.target.closest('[data-copylink]'); if (cl) { copy({text: cl.dataset.copylink}); return; }
+  const ns = e.target.closest('[data-nshare]'); if (ns) { navigator.share(JSON.parse(ns.dataset.nshare)).catch(() => {}); return; }
   const b = e.target.closest('[data-clip]'); if (b) { copy(clips[+b.dataset.clip]); return; }
   const t = e.target.closest('[data-tab]'); if (t) { go(state.id, t.dataset.tab); return; }
   const s = e.target.closest('[data-step]'); if (s) { step(+s.dataset.step); return; }

@@ -118,3 +118,51 @@ def test_tips_section_required_from_mid_december(tmp_path):
     shutil.copytree(SAMPLE, new)
     errors, _ = lint_issue.lint_folder(new)
     assert any("Tips and tricks" in e for e in errors)
+
+
+STORY_MD = """## The short version
+
+Two things happened.
+
+## 1. Update: Patch the mail server
+
+Attackers use [the flaw](https://example.com/a) now. See https://example.com/b for details.
+
+**Sources:** [Advisory (Vendor)](https://example.com/c)
+
+## 2. A new model
+
+It shipped on Monday. It is faster
+
+## Sources
+
+- [A (B)](https://example.com/a)
+"""
+
+
+def test_split_stories_and_spoken_script():
+    stories = build_app.split_stories(STORY_MD)
+    assert [s["n"] for s in stories] == [1, 2]
+    assert stories[0]["title"] == "Update: Patch the mail server"
+    assert stories[0]["summary"] == "Attackers use the flaw now."
+    script = stories[0]["script"]
+    assert script.startswith("Story 1. Update: Patch the mail server.")
+    assert "http" not in script and "Advisory" not in script
+    assert stories[1]["script"].endswith("It is faster.")
+    full = build_app.full_script("Title", "Dek", STORY_MD)
+    assert full.startswith("Tech brief. Title.") and "example.com" not in full and "A (B)" not in full
+
+
+def test_build_ships_podcast_audio(tmp_path):
+    issues = tmp_path / "issues"
+    folder = issues / "tech-news-2026-12-11"
+    import shutil
+    shutil.copytree(SAMPLE, folder)
+    (folder / "podcast").mkdir(exist_ok=True)
+    (folder / "podcast" / "full.mp3").write_bytes(b"ID3")
+    (folder / "podcast" / "story-1.mp3").write_bytes(b"ID3")
+    out = tmp_path / "site" / "index.html"
+    built = build_app.build(issues, out)
+    assert built[0]["audio"] == {"full": "audio/2026-12-11/full.mp3", "stories": {"1": "audio/2026-12-11/story-1.mp3"}}
+    assert (tmp_path / "site" / "audio" / "2026-12-11" / "story-1.mp3").is_file()
+    assert built[0]["stories"], "sample issue should have numbered stories"

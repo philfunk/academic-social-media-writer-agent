@@ -18,6 +18,28 @@ slug is unique. The scheduled run never presses it.
 
 To take a post down, ask Claude in the project thread to delete the row by slug.
 
+## Sharing and listening
+
+Under every numbered story, and once for the whole issue, there is a row of
+share links (LinkedIn, X, Facebook, Reddit, WhatsApp, Bluesky, email, copy
+link). Each one is a plain link to the platform's own share dialog, following
+the pattern of [sharingbuttons.io](https://github.com/mxstbr/sharingbuttons.io)
+(MIT), so nothing is posted until the reader confirms on that platform and no
+tracking scripts load. The link points to the story inside the public app, or
+to the institute post once the issue is published there.
+
+"Listen as podcast" reads a story aloud, and "Listen to the whole issue" reads
+everything except the source list. The player has pause, back, skip, speed and
+voice controls. If the issue folder has pre-rendered audio
+(`podcast/full.mp3`, `podcast/story-N.mp3`), the app plays that. Otherwise it
+uses the browser's built-in speech engine (Web Speech API).
+
+To render the audio with an open-source voice, run
+`scripts/make_podcast.py <issue folder>`. It uses Kokoro-82M
+([hexgrad/kokoro](https://github.com/hexgrad/kokoro), Apache-2.0) through
+[kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT); setup steps are
+at the top of the script. `--dry-run` prints the spoken scripts.
+
 ## What is here
 
 | Path | What it does |
@@ -26,6 +48,7 @@ To take a post down, ask Claude in the project thread to delete the row by slug.
 | `RUN.md` | The steps a scheduled run follows |
 | `scripts/lint_issue.py` | Style check: emojis, dashes, exclamation marks, hype words, stray bold |
 | `scripts/build_app.py` | Builds `app/index.html`, one self-contained page with every issue |
+| `scripts/make_podcast.py` | Renders an issue as MP3 episodes with the Kokoro open-source voice |
 | `app/template.html` | The app's page; the build drops the issue data into it |
 | `issues/` | Issue folders (`tech-news-YYYY-MM-DD/`) kept in the repo as examples |
 

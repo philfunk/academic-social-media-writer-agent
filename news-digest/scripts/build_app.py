@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 from pathlib import Path
 
 from lint_issue import FILES, lint_folder
@@ -27,7 +28,14 @@ SITE = {
     "project_id": "ead7bfe2-2a31-428d-9bce-444afb18f6ea",
     "post_url": "https://polytechniccyber.institute/blog/",
     "news_url": "https://polytechniccyber.institute/news",
+    # The public Tech brief app. Share links point here until an issue is on the site.
+    "app_url": "https://claude.ai/artifact/XHasVY4NeRA8x8Acev6EpS",
 }
+
+# Pre-rendered podcast audio lives next to each issue as podcast/full.mp3 and
+# podcast/story-N.mp3 (see make_podcast.py). Without it the app reads aloud
+# with the browser's own speech engine.
+AUDIO_DIR = "podcast"
 
 
 def to_plain_paragraphs(markdown: str) -> list[str]:
@@ -61,6 +69,75 @@ def to_plain_paragraphs(markdown: str) -> list[str]:
         return text.replace("`", "").strip()
 
     return [p for p in (clean(x) for x in paras) if p]
+
+
+def spoken(markdown: str) -> str:
+    """Turn Markdown into text a voice can read: no links, URLs, or source lists."""
+    keep: list[str] = []
+    for line in markdown.splitlines():
+        if re.match(r"^\s*(\*\*)?sources?:", line, re.I):
+            continue
+        keep.append(line)
+    text = "\n".join(keep)
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r"\1", text)
+    text = re.sub(r"\(?https?://\S+\)?", "", text)
+    paras = []
+    for p in to_plain_paragraphs(text):
+        p = re.sub(r"\s+", " ", p).strip()
+        if p and not re.search(r"[.?:;]$", p):
+            p += "."
+        if p:
+            paras.append(p)
+    return "\n\n".join(paras)
+
+
+def first_sentence(markdown: str, limit: int = 220) -> str:
+    for para in to_plain_paragraphs(re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", markdown)):
+        if para.lower().startswith("sources"):
+            continue
+        m = re.match(r"(.+?[.?])(\s|$)", para)
+        text = (m.group(1) if m else para).strip()
+        if len(text) > limit:
+            text = text[:limit].rsplit(" ", 1)[0] + "..."
+        return text
+    return ""
+
+
+def split_stories(article: str) -> list[dict]:
+    """Every numbered "## N. Title" section is one news story."""
+    stories: list[dict] = []
+    parts = re.split(r"(?m)^(?=## )", article)
+    for part in parts:
+        m = re.match(r"## (\d+)\.\s+(.*)", part)
+        if not m:
+            continue
+        body = part.split("\n", 1)[1] if "\n" in part else ""
+        title = m.group(2).strip()
+        stories.append({
+            "n": int(m.group(1)),
+            "title": title,
+            "summary": first_sentence(body),
+            "script": spoken(f"Story {m.group(1)}. {title}.\n\n{body}"),
+        })
+    return stories
+
+
+def full_script(title: str, dek: str, article: str) -> str:
+    """The whole issue as one episode, without the source list."""
+    body = re.split(r"(?m)^## Sources\s*$", article)[0]
+    intro = f"Tech brief. {title}." + (f"\n\n{dek}" if dek else "")
+    return intro + "\n\n" + spoken(body)
+
+
+def find_audio(folder: Path, issue_id: str, stories: list[dict]) -> dict:
+    audio: dict = {"full": "", "stories": {}}
+    base = folder / AUDIO_DIR
+    if (base / "full.mp3").is_file():
+        audio["full"] = f"audio/{issue_id}/full.mp3"
+    for st in stories:
+        if (base / f"story-{st['n']}.mp3").is_file():
+            audio["stories"][str(st["n"])] = f"audio/{issue_id}/story-{st['n']}.mp3"
+    return audio
 
 
 def slugify(text: str, limit: int = 70) -> str:
@@ -182,11 +259,16 @@ def load_issue(folder: Path) -> dict:
     substack = split_doc(read("substack"))
     linkedin = split_doc(read("linkedin"))
     errors, warnings = lint_folder(folder)
+    issue_id = folder.name.removeprefix("tech-news-")
+    stories = split_stories(article_body)
     return {
-        "id": folder.name.removeprefix("tech-news-"),
+        "id": issue_id,
         "title": article["heading"],
         "dek": dek,
         "article": article_body,
+        "stories": stories,
+        "podcast": full_script(article["heading"], dek, article_body),
+        "audio": find_audio(folder, issue_id, stories),
         "linkedin": {"notes": linkedin["notes"], "body": linkedin["body"]},
         "substack": {
             "notes": substack["notes"],
@@ -211,6 +293,13 @@ def build(issues_dir: Path, out: Path) -> list[dict]:
     payload = payload.replace("</", "<\\/")  # keep the JSON from closing the script tag
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(template.replace("__DATA__", payload), encoding="utf-8")
+    for folder in folders:  # ship any pre-rendered audio beside the page
+        src = folder / AUDIO_DIR
+        if src.is_dir():
+            dest = out.parent / "audio" / folder.name.removeprefix("tech-news-")
+            dest.mkdir(parents=True, exist_ok=True)
+            for mp3 in src.glob("*.mp3"):
+                shutil.copy2(mp3, dest / mp3.name)
     return issues
 
 
