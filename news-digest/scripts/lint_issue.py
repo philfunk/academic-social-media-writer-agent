@@ -49,6 +49,19 @@ HASHTAG = re.compile(r"(?<![\w&/#])#[A-Za-z]\w*")
 URL = re.compile(r"https?://\S+")
 INLINE_BOLD = re.compile(r"\*\*[^*\n]+\*\*")
 
+# From the 18 December 2026 issue on (Phil, 16 Dec): every numbered story opens
+# with a number in its first sentence and speaks to the reader straight away,
+# and the issue ends with a call to action pointing to these two sites.
+# The 16 December social media edition (folder tech-news-2026-12-16-sm) is the first to use them.
+READER_RULES_FROM = "2026-12-16-"
+CTA_SITES = ("themetaxperience.com", "polytechniccyber.institute")
+CTA_FILES = ("article", "linkedin", "substack", "instagram")  # Reddit stays non-promotional
+YOU = re.compile(r"\b(you|your|yours)\b", re.I)
+# Answer, search and generative engines (AEO, SEO, GEO) quote short, dated,
+# self-contained answers. Relative time words lose their meaning once quoted.
+RELATIVE_TIME = re.compile(r"\b(yesterday|tomorrow|last week|this week|next week|last month|this month|recently)\b", re.I)
+QA_LINE = re.compile(r"^\s*[-*]\s+\*\*[^*\n]+\?\*\*\s+\S", re.M)
+
 
 def check_text(name: str, text: str) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for one file's text."""
@@ -120,10 +133,78 @@ def check_repeats(folder: Path) -> tuple[list[str], list[str]]:
                 errors.append(f"{FILES['article']}:{n}: heading repeats line {seen_heads[key]}")
             seen_heads.setdefault(key, n)
     for url, issue in sorted(earlier.items()):
+        if any(site in url for site in CTA_SITES):
+            continue  # the call to action repeats in every issue by design
         hits = [b for b in blocks if url in b]
         if hits and not any(re.search(r"\bupdate", b, re.I) for b in hits):
             errors.append(f"{FILES['article']}: {url} was already covered in {issue}; drop it or label the item as an update")
     return errors, warnings
+
+
+def first_sentence(paragraph: str) -> str:
+    plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", paragraph).replace("**", "")
+    m = re.match(r"(.+?[.?:])(\s|$)", plain.strip(), re.S)
+    return (m.group(1) if m else plain).strip()
+
+
+def check_reader_rules(folder: Path) -> list[str]:
+    """Story openings and the call to action (issues from READER_RULES_FROM)."""
+    errors: list[str] = []
+    art = folder / FILES["article"]
+    if art.is_file():
+        text = art.read_text(encoding="utf-8")
+        for part in re.split(r"(?m)^(?=## )", text):
+            m = re.match(r"## (\d+)\.\s+(.*)", part)
+            if not m:
+                continue
+            paras = [p.strip() for p in re.split(r"\n\s*\n", part.split("\n", 1)[-1]) if p.strip()]
+            if not paras:
+                continue
+            first = first_sentence(paras[0])
+            label = f"{FILES['article']}: story {m.group(1)}"
+            if not re.search(r"\d", first):
+                errors.append(f"{label}: put a number in the first sentence (a count, amount, date or version)")
+            if not YOU.search(paras[0]):
+                errors.append(f"{label}: the opening paragraph must tell the reader how it affects them (use 'you')")
+            if not re.search(r"(?im)^\s*(\*\*)?what (to|you can) do", part):
+                errors.append(f"{label}: end with a 'What to do' line for readers who are concerned")
+    if art.is_file():
+        text = art.read_text(encoding="utf-8")
+        qa = re.search(r"(?ms)^## Quick answers\s*\n(.*?)(?=^## |\Z)", text)
+        n_qa = len(QA_LINE.findall(qa.group(1))) if qa else 0
+        if not qa:
+            errors.append(f"{FILES['article']}: missing a '## Quick answers' section (3 to 6 questions)")
+        elif not 3 <= n_qa <= 6:
+            errors.append(f"{FILES['article']}: Quick answers needs 3 to 6 items written as '- **Question?** Answer.', found {n_qa}")
+    for key in CTA_FILES:
+        path = folder / FILES[key]
+        if path.is_file():
+            body = path.read_text(encoding="utf-8")
+            for site in CTA_SITES:
+                if site not in body:
+                    errors.append(f"{FILES[key]}: call to action must mention {site}")
+    return errors
+
+
+def check_search_hints(folder: Path) -> list[str]:
+    """Soft checks for search and answer engines: absolute dates, title and summary length."""
+    warnings: list[str] = []
+    art = folder / FILES["article"]
+    if art.is_file():
+        body = art.read_text(encoding="utf-8").split("## Sources")[0]
+        for n, line in enumerate(body.splitlines(), 1):
+            for hit in RELATIVE_TIME.findall(line):
+                warnings.append(f"{FILES['article']}:{n}: '{hit}' goes stale when quoted; use a date")
+    sub = folder / FILES["substack"]
+    if sub.is_file():
+        notes = sub.read_text(encoding="utf-8").split("\n---", 1)[0]
+        t = re.search(r"(?im)^suggested title:\s*(.+)$", notes)
+        d = re.search(r"(?im)^suggested subtitle:\s*(.+)$", notes)
+        if t and len(t.group(1).strip()) > 70:
+            warnings.append(f"{FILES['substack']}: suggested title is {len(t.group(1).strip())} characters; search results cut titles after about 60 to 70")
+        if d and not 70 <= len(d.group(1).strip()) <= 170:
+            warnings.append(f"{FILES['substack']}: suggested subtitle is {len(d.group(1).strip())} characters; it doubles as the search summary, aim for 120 to 160")
+    return warnings
 
 
 def check_sources(name: str, text: str) -> list[str]:
@@ -152,16 +233,19 @@ def lint_folder(folder: Path) -> tuple[list[str], list[str]]:
         if (folder / fname).is_file():
             errors += check_sources(fname, (folder / fname).read_text(encoding="utf-8"))
     # From 15 December 2026 every issue must carry practical tips for readers.
-    m = re.search(r"\d{4}-\d{2}-\d{2}", folder.name)
+    m = re.search(r"\d{4}-\d{2}-\d{2}(?:-[a-z]+)?", folder.name)
     art = folder / FILES["article"]
     if m and m.group() >= "2026-12-15" and art.is_file():
         if not re.search(r"^##\s+Tips", art.read_text(encoding="utf-8"), re.M | re.I):
             errors.append(f"{FILES['article']}: missing a '## Tips and tricks' section")
+    if m and m.group() >= READER_RULES_FROM:
+        errors += check_reader_rules(folder)
+        warnings += check_search_hints(folder)
     e, w = check_repeats(folder)
     errors += e
     warnings += w
-    if not re.fullmatch(r"tech-news-\d{4}-\d{2}-\d{2}", folder.name):
-        errors.append(f"{folder.name}: folder must be named tech-news-YYYY-MM-DD")
+    if not re.fullmatch(r"tech-news-\d{4}-\d{2}-\d{2}(?:-[a-z]+)?", folder.name):
+        errors.append(f"{folder.name}: folder must be named tech-news-YYYY-MM-DD, or tech-news-YYYY-MM-DD-name for an extra edition")
     for key, filename in FILES.items():
         path = folder / filename
         if not path.is_file():

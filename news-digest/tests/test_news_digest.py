@@ -166,3 +166,80 @@ def test_build_ships_podcast_audio(tmp_path):
     assert built[0]["audio"] == {"full": "audio/2026-12-11/full.mp3", "stories": {"1": "audio/2026-12-11/story-1.mp3"}}
     assert (tmp_path / "site" / "audio" / "2026-12-11" / "story-1.mp3").is_file()
     assert built[0]["stories"], "sample issue should have numbered stories"
+
+
+def _write_issue(folder, article, extra=""):
+    folder.mkdir(parents=True)
+    import shutil
+    for key, name in lint_issue.FILES.items():
+        shutil.copy(SAMPLE / name, folder / name)
+    (folder / lint_issue.FILES["article"]).write_text(article, encoding="utf-8")
+    for key in ("linkedin", "substack", "instagram"):
+        p = folder / lint_issue.FILES[key]
+        p.write_text(p.read_text(encoding="utf-8") + extra, encoding="utf-8")
+
+
+GOOD_ARTICLE = """# Headline
+Tech news roundup for 18 December 2026
+
+## The short version
+
+Short.
+
+## 1. Mailbird shipped malware in official updates
+
+About 64 builds were affected on 15 December 2026. If you use Mailbird on Windows, your PC may be exposed.
+
+What to do: update to 4.39.1.
+
+## Tips and tricks
+
+- **Update.** Do it.
+
+## Quick answers
+
+- **Was my Mac affected?** No, only Windows builds were.
+- **Which version fixes it?** Version 4.39.1, released 13 December 2026.
+- **Should I change passwords?** Yes, if the update shows an alert.
+
+## Keep learning
+
+See [The Meta Xperience](https://themetaxperience.com) and the [Polytechnic Cyber Institute](https://polytechniccyber.institute).
+
+## Sources
+
+- [A (B)](https://example.com/a)
+"""
+
+CTA = "\nthemetaxperience.com polytechniccyber.institute\n"
+
+
+def test_reader_rules_pass(tmp_path):
+    folder = tmp_path / "tech-news-2026-12-18"
+    _write_issue(folder, GOOD_ARTICLE, CTA)
+    errors = lint_issue.check_reader_rules(folder)
+    assert errors == []
+
+
+def test_reader_rules_catch_missing_number_you_qa_and_cta(tmp_path):
+    folder = tmp_path / "tech-news-2026-12-18"
+    bad = (GOOD_ARTICLE.replace("About 64 builds were affected on 15 December 2026.", "Some builds were affected.")
+           .replace("If you use Mailbird on Windows, your PC may be exposed.", "Windows PCs may be exposed.")
+           .replace("## Quick answers", "## Other"))
+    _write_issue(folder, bad)
+    joined = " ".join(lint_issue.check_reader_rules(folder))
+    for word in ("number in the first sentence", "'you'", "Quick answers", "themetaxperience.com"):
+        assert word in joined
+
+
+def test_reader_rules_only_from_18_december(tmp_path):
+    folder = tmp_path / "tech-news-2026-12-16"
+    _write_issue(folder, GOOD_ARTICLE.replace("## Quick answers", "## Other"))
+    errors, _ = lint_issue.lint_folder(folder)
+    assert not any("Quick answers" in e for e in errors)
+
+
+def test_search_hints_warn_on_relative_dates(tmp_path):
+    folder = tmp_path / "tech-news-2026-12-18"
+    _write_issue(folder, GOOD_ARTICLE.replace("Short.", "It happened this week."), CTA)
+    assert any("this week" in w for w in lint_issue.check_search_hints(folder))

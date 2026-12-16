@@ -45,6 +45,12 @@ and what, if anything, they should do.
 2. One section per story, most urgent first. Each story answers in order:
    what happened, who is affected, why it matters, what to do now.
    No source lists inside the stories.
+   From the 16 December 2026 social media edition on, each numbered story also:
+   - Puts a number in its first sentence: a count, an amount, a date or a
+     version ("About 14 million Woolworths customers..."), so the scale is clear at once.
+   - Speaks to the reader in the opening paragraph, saying how it affects
+     them ("If you use Mailbird on Windows, ..."), and keeps the "What to do"
+     line at the end for readers who are concerned.
 3. `## Tips and tricks`: 4 to 6 practical tips the reader can use this week,
    each tied to a problem in this issue. Mix tips for everyone (spotting a
    phishing email that quotes a real booking, checking a device update) with
@@ -52,12 +58,48 @@ and what, if anything, they should do.
    Each tip is one short paragraph or list item: the action first, then why it
    helps. Concrete steps only, no general advice like "stay vigilant".
 4. A short "What to watch next" paragraph.
+4a. `## Quick answers` (from the 16 December 2026 social media edition): 3 to 6 questions a reader
+   would type into a search box or ask an AI assistant, each answered in one or
+   two self-contained sentences with names, numbers and dates, written as
+   `- **Is my Mailbird install infected?** Only 64-bit Windows builds of 4.38.2 from 19 November were affected...`
+4b. `## Keep learning`: a short call to action, two or three plain sentences,
+   pointing readers to [The Meta Xperience](https://themetaxperience.com) and the
+   [Polytechnic Cyber Institute](https://polytechniccyber.institute) for more
+   help on the issue's topics. Tie it to the issue ("If this week's supply chain
+   attacks worry you, ..."). No hype, no exclamation marks. The LinkedIn post,
+   Substack article and Instagram caption end with the same call to action
+   (on LinkedIn, name the sites in the text and put the links in the first
+   comment). The Reddit versions stay free of promotion, as subreddit rules require.
 5. `## Sources` as the last section: every source of the issue in one list,
    one line each as `- [Headline (Outlet)](link)`, sorted A to Z by that text,
    with no duplicates. `scripts/format_sources.py` does this for you, and the
    same applies to the Substack article.
 
 Aim for 5 to 8 stories and 700 to 1,100 words in the article.
+
+## Search, answer and generative engines (SEO, AEO, GEO)
+
+From the 16 December 2026 social media edition on, write so that Google, answer boxes and AI
+assistants can find, quote and credit the article:
+
+- Story headings say what happened in plain words, with the names people search
+  for: company, product, CVE number, country ("Mailbird and Zotero MCP shipped
+  malware in official updates", not "Trust issues").
+- The first sentence of each story is a complete answer on its own: who, what,
+  a number, and when, with an absolute date ("on 15 December 2026"), never
+  "this week" or "yesterday". An engine often quotes only that sentence.
+- Name things in full the first time (Citrix NetScaler ADC, CVE-2026-141110),
+  then keep the same name. Spell out abbreviations once.
+- Keep facts attributed to their source in the sentence ("ESET said", "according
+  to Europol"), so a quoted sentence still carries its evidence.
+- The Substack suggested title is under 70 characters and leads with the main
+  keyword. The suggested subtitle, which is also the summary on the institute
+  site and in search results, is 120 to 160 characters.
+- The "Quick answers" section answers the questions people actually ask.
+- Never stuff keywords. Plain English still wins.
+
+The lint fails a missing Quick answers section and warns on relative dates and
+on title or subtitle length.
 
 ## Files and their layout
 

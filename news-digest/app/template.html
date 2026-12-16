@@ -171,7 +171,8 @@ function md(src) {
 }
 const plain = s => String(s || '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)').replace(/^#+\s+/gm, '');
 const words = s => (String(s).match(/\S+/g) || []).length;
-const fmtDate = id => { const [y,m,d] = id.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'}); };
+const EDITIONS = {sm: 'Social media edition'};
+const fmtDate = id => { const [y,m,d,ed] = id.split('-'); const s = new Date(+y, +m-1, +d).toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'}); return ed ? s + ', ' + (EDITIONS[ed] || ed) : s; };
 let state = {id: issues[0]?.id, tab: 'article', q: ''};
 try { state.tab = localStorage.getItem('tb-tab') || 'article'; } catch (e) {}
 const clips = [];
@@ -253,7 +254,7 @@ function renderList() {
   const q = state.q.toLowerCase();
   const shown = issues.filter(it => !q || JSON.stringify(it).toLowerCase().includes(q));
   document.getElementById('list').innerHTML = shown.length ? shown.map(it =>
-    `<li><a href="#d-${esc(it.id)}-${esc(state.tab)}" ${it.id === state.id ? 'aria-current="page"' : ''}><span class="d">${esc(fmtDate(it.id))}</span><span class="t">${esc(it.title)}</span></a></li>`).join('')
+    `<li><a href="#d-${esc(it.id)}-${esc(state.tab)}" data-id="${esc(it.id)}" ${it.id === state.id ? 'aria-current="page"' : ''}><span class="d">${esc(fmtDate(it.id))}</span><span class="t">${esc(it.title)}</span></a></li>`).join('')
     : '<li class="meta">No issue mentions that yet.</li>';
 }
 
@@ -276,7 +277,7 @@ function render() {
 }
 
 function fromHash() {
-  const m = location.hash.match(/^#d-(\d{4}-\d{2}-\d{2})(?:-([a-z]+))?(?:-s(\d+))?$/);
+  const m = location.hash.match(/^#d-(\d{4}-\d{2}-\d{2}(?:-(?!(?:article|linkedin|substack|instagram|reddit)\b)[a-z]+)?)(?:-([a-z]+))?(?:-s(\d+))?$/);
   if (m && issues.some(i => i.id === m[1])) state.id = m[1];
   if (m && m[2] && views[m[2]]) state.tab = m[2];
   if (!views[state.tab]) state.tab = 'article';
@@ -503,7 +504,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-clip]'); if (b) { copy(clips[+b.dataset.clip]); return; }
   const t = e.target.closest('[data-tab]'); if (t) { go(state.id, t.dataset.tab); return; }
   const s = e.target.closest('[data-step]'); if (s) { step(+s.dataset.step); return; }
-  const a = e.target.closest('.issues a'); if (a) { e.preventDefault(); go(a.getAttribute('href').slice(3, 13), state.tab); window.scrollTo({top: 0}); }
+  const a = e.target.closest('.issues a'); if (a) { e.preventDefault(); go(a.dataset.id, state.tab); window.scrollTo({top: 0}); }
 });
 function step(d) {
   const strip = document.getElementById('strip'); if (!strip) return;

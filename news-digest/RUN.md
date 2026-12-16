@@ -58,7 +58,14 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    (`01-core-article.md`). When several sources cover the same event, merge them
    into a single story and list every source under it; never run the same event
    twice. Every story ends with a "What to do" line, and the article has a
-   "Tips and tricks" section (see `WRITING_GUIDE.md`). Then derive the four platform versions from that one article, following
+   "Tips and tricks" section (see `WRITING_GUIDE.md`). Each numbered story
+   opens with a number in its first sentence and tells the reader in the first
+   paragraph how it affects them. The article, LinkedIn post, Substack article
+   and Instagram caption end with the call to action for themetaxperience.com
+   and polytechniccyber.institute (`## Keep learning`); Reddit does not.
+   Follow the "Search, answer and generative engines" section of
+   `WRITING_GUIDE.md`: searchable headings, a self-contained dated first
+   sentence per story, and a `## Quick answers` section. Then derive the four platform versions from that one article, following
    `WRITING_GUIDE.md` and its file layout.
 6. Run `python news-digest/scripts/format_sources.py /mnt/project-files/tech-news-YYYY-MM-DD`
    to put every source in one A to Z list at the end of the article and the
