@@ -110,7 +110,12 @@ details.problems{margin-top:8px;font-size:14px}details.problems li{color:var(--w
 .player .prog i{display:block;height:100%;width:0;background:var(--pink)}
 .player .btn{min-height:36px;padding:6px 12px}
 body.playing .main{padding-bottom:150px}
-@media print{.story-tools,.player{display:none}}
+.listen.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.endbox{max-width:68ch;margin-top:34px;padding:22px 0 4px;border-top:2px solid var(--ink)}
+.endbox h2{font-size:20px;margin:0 0 12px}
+.endbox h2+.meta{margin:-4px 0 12px}
+.endbox .share-row{margin-bottom:24px}
+@media print{.story-tools,.player,.endbox{display:none}}
 </style>
 </head>
 <body>
@@ -212,9 +217,12 @@ const views = {
       return md(part).replace(/^<h3>/, `<h3 id="s-${st.n}">`) + storyTools(it, st);
     }).join('\n');
     return `<div class="bar"><span class="meta">${w.toLocaleString()} words, about ${Math.max(1, Math.round(w / 230))} minutes to read</span>
-      <div class="btns">${listenBtn(it, 0, 'Listen to the whole issue')}${copyBtn('Copy as Markdown', '# ' + it.title + '\n\n' + it.article, null, true)}${copyBtn('Copy formatted', plain(it.article), '<h1>' + esc(it.title) + '</h1>' + md(it.article))}</div></div>
+      <div class="btns">${listenBtn(it, 0, 'Listen to the whole issue')}${dlBtn(it, 0)}${copyBtn('Copy as Markdown', '# ' + it.title + '\n\n' + it.article, null, true)}${copyBtn('Copy formatted', plain(it.article), '<h1>' + esc(it.title) + '</h1>' + md(it.article))}</div></div>
       <article class="prose">${body}</article>
-      <div class="story-tools" aria-label="Share this issue"><span class="lbl">Share this issue</span>${shareLinks(it, null)}</div>`;
+      <section class="endbox" aria-labelledby="endH"><h2 id="endH">Share this article</h2>
+        <div class="share-row">${shareLinks(it, null)}</div>
+        ${it.audio && it.audio.full ? `<h2>Take the podcast with you</h2><p class="meta">The whole issue read aloud by Kokoro, an open-source voice, as an MP3 you can play anywhere.</p><div class="btns">${listenBtn(it, 0, 'Listen to the whole issue')}${dlBtn(it, 0, 'Download the podcast (MP3)')}</div>` : ''}
+      </section>`;
   },
   linkedin(it) {
     const t = plain(it.linkedin.body);
@@ -380,8 +388,30 @@ function listenBtn(it, n, label) {
   const on = player.key === `${it.id}:${n}` && player.active;
   return `<button type="button" class="listen" data-listen="${n}" aria-pressed="${on}">${esc(on ? 'Playing' : label)}</button>`;
 }
+function audioFor(it, n) { return it.audio ? (n ? it.audio.stories[String(n)] : it.audio.full) : ''; }
+function dlBtn(it, n, label) {
+  const src = audioFor(it, n); if (!src) return '';
+  const name = `tech-brief-${it.id}${n ? '-story-' + n : ''}.mp3`;
+  return `<a class="listen ghost dl" href="${esc(src)}" download="${esc(name)}" target="_blank" rel="noopener" data-dl="${esc(src)}" data-name="${esc(name)}">${esc(label || 'Download MP3')}</a>`;
+}
 function storyTools(it, st) {
-  return `<div class="story-tools">${listenBtn(it, st.n, 'Listen as podcast')}<span class="lbl">Share</span>${shareLinks(it, st)}</div>`;
+  return `<div class="story-tools">${listenBtn(it, st.n, 'Listen as podcast')}${dlBtn(it, st.n)}</div>`;
+}
+let dlPromise = null;
+const getDownloads = () => dlPromise || (dlPromise = (window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null)).catch(() => null));
+async function download(a) {
+  // Inside claude.ai the page asks the platform to save the file; elsewhere the link opens the MP3.
+  const dl = await getDownloads();
+  if (!dl) { window.open(a.href, '_blank', 'noopener'); return; }
+  try {
+    const r = await fetch(a.dataset.dl); if (!r.ok) throw {code: 'fetch'};
+    await dl.save({filename: a.dataset.name, data: await r.blob()});
+    toast('Saved');
+  } catch (e) {
+    if (e && e.code === 'declined') return;
+    if (e && e.code === 'rate_limited') { toast('Another save is still open. Try again in a moment.'); return; }
+    window.open(a.href, '_blank', 'noopener');
+  }
 }
 
 // Podcast player. Plays a pre-rendered episode (Kokoro, open source, see
@@ -498,6 +528,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#pubOpen') && cur) { setPub(cur, {open: true}); if (pubState[cur.id].status !== 'published') checkPub(cur); return; }
   if (e.target.closest('#pubGo') && cur) { doPub(cur); return; }
   if (e.target.closest('#pubClose') && cur) { setPub(cur, {open: false}); return; }
+  const d = e.target.closest('[data-dl]'); if (d) { e.preventDefault(); download(d); return; }
   const l = e.target.closest('[data-listen]'); if (l && cur) { startPlayer(cur, +l.dataset.listen); return; }
   const cl = e.target.closest('[data-copylink]'); if (cl) { copy({text: cl.dataset.copylink}); return; }
   const ns = e.target.closest('[data-nshare]'); if (ns) { navigator.share(JSON.parse(ns.dataset.nshare)).catch(() => {}); return; }

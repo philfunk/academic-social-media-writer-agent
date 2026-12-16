@@ -62,18 +62,21 @@ and what, if anything, they should do.
    would type into a search box or ask an AI assistant, each answered in one or
    two self-contained sentences with names, numbers and dates, written as
    `- **Is my Mailbird install infected?** Only 64-bit Windows builds of 4.38.2 from 19 November were affected...`
-4b. `## Keep learning`: a short call to action, two or three plain sentences,
-   pointing readers to [The Meta Xperience](https://themetaxperience.com) and the
-   [Polytechnic Cyber Institute](https://polytechniccyber.institute) for more
-   help on the issue's topics. Tie it to the issue ("If this week's supply chain
-   attacks worry you, ..."). No hype, no exclamation marks. The LinkedIn post,
-   Substack article and Instagram caption end with the same call to action
-   (on LinkedIn, name the sites in the text and put the links in the first
-   comment). The Reddit versions stay free of promotion, as subreddit rules require.
-5. `## Sources` as the last section: every source of the issue in one list,
-   one line each as `- [Headline (Outlet)](link)`, sorted A to Z by that text,
-   with no duplicates. `scripts/format_sources.py` does this for you, and the
-   same applies to the Substack article.
+4b. `## Keep learning`: the call to action (Phil, 16 December 2026). Two short
+   paragraphs, each opening with a bold question a reader might ask a search
+   engine or AI assistant, then the answer, what is in it for the reader, a link
+   to one issue story as the reason, and an invitation to enrol in courses:
+   - [The Meta Xperience](https://themetaxperience.com): for readers who want to
+     find extraordinary ways of surviving the tech revolution and get an unfair advantage.
+   - [Polytechnic Cyber Institute](https://polytechniccyber.institute): for
+     readers who want technological, out-of-the-box perspectives and to learn
+     something new.
+   Keep that wording for what each site offers; vary only the tie-in to the
+   issue. Do not invent course names, prices or claims about the courses. No
+   hype words, no exclamation marks. The LinkedIn post, Substack article and
+   Instagram caption end with the same call to action (on LinkedIn, name the
+   sites in the text and put the links in the first comment). The Reddit
+   versions stay free of promotion, as subreddit rules require.
 
 Aim for 5 to 8 stories and 700 to 1,100 words in the article.
 

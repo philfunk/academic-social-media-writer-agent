@@ -74,10 +74,14 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    or when a source link from an earlier issue appears again without "Update". Re-read the article once for flow: each story should say
    what happened, who is affected, why it matters and what to do.
 7. Rebuild the app:
-   If kokoro-onnx and its model files are available (KOKORO_MODEL, KOKORO_VOICES),
-   first run `python news-digest/scripts/make_podcast.py <issue folder>` so the
-   Listen buttons play a recorded episode. If not, skip it; the app falls back to
-   the browser's voice. When publishing, include the audio/ folder next to index.html.
+   First record the podcast: `pip install kokoro-onnx soundfile`, then
+   `python news-digest/scripts/get_kokoro.py` (fetches and checks the Kokoro model
+   and voices into ~/kokoro if they are not there yet), then
+   `KOKORO_MODEL=~/kokoro/kokoro-q8.onnx KOKORO_VOICES=~/kokoro/voices.bin python news-digest/scripts/make_podcast.py <issue folder>`.
+   It writes podcast/full.mp3 and podcast/story-N.mp3. If it fails, carry on; the
+   app falls back to the browser's voice and hides the download buttons.
+   When publishing, send index.html plus every audio/<issue id>/*.mp3 file the
+   build copied next to it (publish_files keeps files already on the artifact).
    `python news-digest/scripts/build_app.py --issues /mnt/project-files --out /tmp/tech-brief/index.html`
    then republish it (the artifact is public: pass shared_live "public" and
    artifact_title "Tech brief") to the Tech brief artifact (slug f542eeff-abbc-4bf7-86db-c577d26d470b, which declares the Lovable query_database tool,

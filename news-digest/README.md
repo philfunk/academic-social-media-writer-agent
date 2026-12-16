@@ -20,15 +20,14 @@ To take a post down, ask Claude in the project thread to delete the row by slug.
 
 ## Sharing and listening
 
-Under every numbered story, and once for the whole issue, there is a row of
-share links (LinkedIn, X, Facebook, Reddit, WhatsApp, Bluesky, email, copy
+At the end of every article there is a row of share links (LinkedIn, X, Facebook, Reddit, WhatsApp, Bluesky, email, copy
 link). Each one is a plain link to the platform's own share dialog, following
 the pattern of [sharingbuttons.io](https://github.com/mxstbr/sharingbuttons.io)
 (MIT), so nothing is posted until the reader confirms on that platform and no
 tracking scripts load. The link points to the story inside the public app, or
 to the institute post once the issue is published there.
 
-"Listen as podcast" reads a story aloud, and "Listen to the whole issue" reads
+Share links sit once at the end of each article. "Listen as podcast" reads a story aloud, and "Listen to the whole issue" reads
 everything except the source list. The player has pause, back, skip, speed and
 voice controls. If the issue folder has pre-rendered audio
 (`podcast/full.mp3`, `podcast/story-N.mp3`), the app plays that. Otherwise it
@@ -38,7 +37,10 @@ To render the audio with an open-source voice, run
 `scripts/make_podcast.py <issue folder>`. It uses Kokoro-82M
 ([hexgrad/kokoro](https://github.com/hexgrad/kokoro), Apache-2.0) through
 [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT); setup steps are
-at the top of the script. `--dry-run` prints the spoken scripts.
+at the top of the script, and `scripts/get_kokoro.py` fetches the model and
+voices from the npm registry (checked against published hashes) where
+huggingface.co is blocked. `--dry-run` prints the spoken scripts. When MP3s
+exist, the app shows "Download MP3" buttons for each story and the whole issue.
 
 ## What is here
 
