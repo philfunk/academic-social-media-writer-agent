@@ -111,6 +111,11 @@ details.problems{margin-top:8px;font-size:14px}details.problems li{color:var(--w
 .player .btn{min-height:36px;padding:6px 12px}
 body.playing .main{padding-bottom:150px}
 .listen.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.cover{margin:0 0 22px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.cover img{display:block;border-radius:10px;border:1px solid var(--line);height:auto}
+.cover-instagram img{width:min(320px,100%)}
+.cover-linkedin img{width:min(560px,100%)}
+.cover figcaption{display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:260px}
 .endbox{max-width:68ch;margin-top:34px;padding:22px 0 4px;border-top:2px solid var(--ink)}
 .endbox h2{font-size:20px;margin:0 0 12px}
 .endbox h2+.meta{margin:-4px 0 12px}
@@ -226,7 +231,7 @@ const views = {
   },
   linkedin(it) {
     const t = plain(it.linkedin.body);
-    return `${noteBlock(it.linkedin.notes)}<div class="bar"><div>${meter(t.length, 3000)}</div>${copyBtn('Copy post', t)}</div>
+    return `${noteBlock(it.linkedin.notes)}${coverBlock(it, 'linkedin', '1200 x 627, attach it as the post image')}<div class="bar"><div>${meter(t.length, 3000)}</div>${copyBtn('Copy post', t)}</div>
       <div class="post">${esc(t)}</div>`;
   },
   substack(it) {
@@ -241,7 +246,7 @@ const views = {
     const g = it.instagram;
     if (!g.slides.length) return `<div class="prose">${md(g.raw)}</div>`;
     const all = g.slides.map((s, i) => `Slide ${i + 1}\n${s.title}\n${s.body}`).join('\n\n');
-    return `${noteBlock(g.notes)}<div class="bar"><span class="meta">${g.slides.length} slides, 4:5. Swipe or use the arrow keys.</span>
+    return `${noteBlock(g.notes)}${coverBlock(it, 'instagram', '1080 x 1350, use it as the first slide')}<div class="bar"><span class="meta">${g.slides.length} slides, 4:5. Swipe or use the arrow keys.</span>
       <div class="btns"><button class="btn ghost" data-step="-1" aria-label="Previous slide">Previous</button><button class="btn ghost" data-step="1" aria-label="Next slide">Next</button>${copyBtn('Copy all slides', all, null, true)}</div></div>
       <div class="strip" id="strip" tabindex="0" aria-label="Carousel slides">${g.slides.map((s, i) => `<section class="slide"><div><span class="n">${i + 1} of ${g.slides.length}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></div>${copyBtn('Copy slide', s.title + '\n' + s.body).replace('class="btn"', '')}</section>`).join('')}</div>
       <h2 style="font-size:22px;margin:26px 0 8px">Caption</h2>
@@ -387,6 +392,13 @@ function shareLinks(it, st) {
 function listenBtn(it, n, label) {
   const on = player.key === `${it.id}:${n}` && player.active;
   return `<button type="button" class="listen" data-listen="${n}" aria-pressed="${on}">${esc(on ? 'Playing' : label)}</button>`;
+}
+function coverBlock(it, kind, hint) {
+  const src = it.covers && it.covers[kind]; if (!src) return '';
+  const name = `tech-brief-${it.id}-${kind}-cover.png`;
+  return `<figure class="cover cover-${kind}"><img src="${esc(src)}" alt="News cover for ${esc(it.title)}" loading="lazy">
+    <figcaption><span class="meta">News cover with the institute logo, ${esc(hint)}.</span>
+    <a class="listen dl" href="${esc(src)}" download="${esc(name)}" target="_blank" rel="noopener" data-dl="${esc(src)}" data-name="${esc(name)}">Download cover (PNG)</a></figcaption></figure>`;
 }
 function audioFor(it, n) { return it.audio ? (n ? it.audio.stories[String(n)] : it.audio.full) : ''; }
 function dlBtn(it, n, label) {

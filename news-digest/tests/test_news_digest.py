@@ -243,3 +243,18 @@ def test_search_hints_warn_on_relative_dates(tmp_path):
     folder = tmp_path / "tech-news-2026-12-18"
     _write_issue(folder, GOOD_ARTICLE.replace("Short.", "It happened this week."), CTA)
     assert any("this week" in w for w in lint_issue.check_search_hints(folder))
+
+
+def test_cover_sizes_and_lint(tmp_path):
+    import shutil
+    import make_cover
+    from PIL import Image
+    folder = tmp_path / "tech-news-2026-12-18"
+    shutil.copytree(SAMPLE, folder)
+    logo = tmp_path / "logo.png"
+    Image.new("RGBA", (400, 170), (212, 175, 55, 255)).save(logo)
+    assert lint_issue.check_covers(folder)  # missing covers fail
+    make_cover.make(folder, logo)
+    assert lint_issue.check_covers(folder) == []
+    with Image.open(folder / "covers" / "linkedin-cover.png") as im:
+        assert im.size == (1200, 627)

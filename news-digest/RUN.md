@@ -73,14 +73,18 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    and fix every error. It also fails when a heading repeats inside the issue
    or when a source link from an earlier issue appears again without "Update". Re-read the article once for flow: each story should say
    what happened, who is affected, why it matters and what to do.
-7. Rebuild the app:
+7. Make the news covers: `python news-digest/scripts/make_cover.py <issue folder>`.
+   It writes covers/instagram-cover.png (1080 x 1350) and covers/linkedin-cover.png
+   (1200 x 627) with the institute logo from /mnt/project-files/brand/pci-logo.png.
+   Look at both images once; the lint fails if they are missing or the wrong size.
+   Rebuild the app:
    First record the podcast: `pip install kokoro-onnx soundfile`, then
    `python news-digest/scripts/get_kokoro.py` (fetches and checks the Kokoro model
    and voices into ~/kokoro if they are not there yet), then
    `KOKORO_MODEL=~/kokoro/kokoro-q8.onnx KOKORO_VOICES=~/kokoro/voices.bin python news-digest/scripts/make_podcast.py <issue folder>`.
    It writes podcast/full.mp3 and podcast/story-N.mp3. If it fails, carry on; the
    app falls back to the browser's voice and hides the download buttons.
-   When publishing, send index.html plus every audio/<issue id>/*.mp3 file the
+   When publishing, send index.html plus every audio/<issue id>/*.mp3 and covers/<issue id>/*.png file the
    build copied next to it (publish_files keeps files already on the artifact).
    `python news-digest/scripts/build_app.py --issues /mnt/project-files --out /tmp/tech-brief/index.html`
    then republish it (the artifact is public: pass shared_live "public" and

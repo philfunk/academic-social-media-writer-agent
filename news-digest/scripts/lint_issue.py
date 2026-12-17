@@ -186,6 +186,27 @@ def check_reader_rules(folder: Path) -> list[str]:
     return errors
 
 
+COVER_SIZES = {"instagram-cover.png": (1080, 1350), "linkedin-cover.png": (1200, 627)}
+
+
+def check_covers(folder: Path) -> list[str]:
+    """Every issue ships a news cover for Instagram and LinkedIn (Phil, 17 Dec 2026)."""
+    errors: list[str] = []
+    for name, size in COVER_SIZES.items():
+        path = folder / "covers" / name
+        if not path.is_file():
+            errors.append(f"covers/{name}: missing; run scripts/make_cover.py on this issue")
+            continue
+        try:
+            from PIL import Image
+            with Image.open(path) as im:
+                if im.size != size:
+                    errors.append(f"covers/{name}: is {im.size[0]}x{im.size[1]}, must be {size[0]}x{size[1]}")
+        except ImportError:
+            pass
+    return errors
+
+
 def check_search_hints(folder: Path) -> list[str]:
     """Soft checks for search and answer engines: absolute dates, title and summary length."""
     warnings: list[str] = []
@@ -240,6 +261,7 @@ def lint_folder(folder: Path) -> tuple[list[str], list[str]]:
             errors.append(f"{FILES['article']}: missing a '## Tips and tricks' section")
     if m and m.group() >= READER_RULES_FROM:
         errors += check_reader_rules(folder)
+        errors += check_covers(folder)
         warnings += check_search_hints(folder)
     e, w = check_repeats(folder)
     errors += e

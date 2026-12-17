@@ -104,6 +104,15 @@ assistants can find, quote and credit the article:
 The lint fails a missing Quick answers section and warns on relative dates and
 on title or subtitle length.
 
+## News covers
+
+Every issue has a news cover for Instagram (1080 x 1350, the first carousel
+slide) and LinkedIn (1200 x 627, the post image), made by
+`scripts/make_cover.py` with the Polytechnic Cyber Institute logo
+(`/mnt/project-files/brand/pci-logo.png`). The cover shows the issue headline,
+date and edition, and on Instagram the first three story headings, so keep
+those headings short and specific. No emojis or stock photos on covers.
+
 ## Files and their layout
 
 Each issue is a folder `tech-news-YYYY-MM-DD/` with five files. The app reads them

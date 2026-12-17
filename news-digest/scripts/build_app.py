@@ -140,6 +140,15 @@ def find_audio(folder: Path, issue_id: str, stories: list[dict]) -> dict:
     return audio
 
 
+COVER_DIR = "covers"
+COVERS = ("instagram", "linkedin")
+
+
+def find_covers(folder: Path, issue_id: str) -> dict:
+    return {k: f"covers/{issue_id}/{k}-cover.png" for k in COVERS
+            if (folder / COVER_DIR / f"{k}-cover.png").is_file()}
+
+
 def slugify(text: str, limit: int = 70) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     if len(slug) <= limit:
@@ -269,6 +278,7 @@ def load_issue(folder: Path) -> dict:
         "stories": stories,
         "podcast": full_script(article["heading"], dek, article_body),
         "audio": find_audio(folder, issue_id, stories),
+        "covers": find_covers(folder, issue_id),
         "linkedin": {"notes": linkedin["notes"], "body": linkedin["body"]},
         "substack": {
             "notes": substack["notes"],
@@ -293,6 +303,13 @@ def build(issues_dir: Path, out: Path) -> list[dict]:
     payload = payload.replace("</", "<\\/")  # keep the JSON from closing the script tag
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(template.replace("__DATA__", payload), encoding="utf-8")
+    for folder in folders:  # ship cover images beside the page
+        src = folder / COVER_DIR
+        if src.is_dir():
+            dest = out.parent / "covers" / folder.name.removeprefix("tech-news-")
+            dest.mkdir(parents=True, exist_ok=True)
+            for png in src.glob("*-cover.png"):
+                shutil.copy2(png, dest / png.name)
     for folder in folders:  # ship any pre-rendered audio beside the page
         src = folder / AUDIO_DIR
         if src.is_dir():
