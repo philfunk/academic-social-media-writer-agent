@@ -1,8 +1,11 @@
 # Tech brief
 
 A plain-English roundup of critical security, AI and tech news, compiled three
-times a week and adapted for LinkedIn, Substack, Instagram and Reddit. The app
-shows every issue and lets you copy each platform version with one click.
+times a week. From 18 December 2026 each issue is one short article that can be
+posted on any social platform as it is, with two news covers and one podcast
+that has its own share link. Earlier issues also had separate LinkedIn,
+Substack, Instagram and Reddit versions. The app shows every issue and copies
+any version with one click.
 Nothing is posted to social platforms automatically.
 
 ## Publishing to the institute website
@@ -30,7 +33,7 @@ to the institute post once the issue is published there.
 Share links sit once at the end of each article. "Listen as podcast" reads a story aloud, and "Listen to the whole issue" reads
 everything except the source list. The player has pause, back, skip, speed and
 voice controls. If the issue folder has pre-rendered audio
-(`podcast/full.mp3`, `podcast/story-N.mp3`), the app plays that. Otherwise it
+(`podcast/full.mp3`; issues before 18 December 2026 also have `podcast/story-N.mp3`), the app plays that. Each issue's podcast has its own share link, `#d-<issue>-article-podcast`, which opens the issue at the player. Otherwise it
 uses the browser's built-in speech engine (Web Speech API).
 
 To render the audio with an open-source voice, run

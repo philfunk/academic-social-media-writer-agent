@@ -2,8 +2,9 @@
 
 Usage: python scripts/make_podcast.py /mnt/project-files/tech-news-YYYY-MM-DD
 
-Writes podcast/full.mp3 (the whole issue) and podcast/story-N.mp3 (one per
-numbered story) inside the issue folder. build_app.py then ships them with the
+Writes podcast/full.mp3, the whole issue as one episode, inside the issue
+folder. Issues before 18 December 2026 also got podcast/story-N.mp3, one per
+numbered story; single-article issues have one episode only. build_app.py then ships them with the
 app, and the Listen buttons play them instead of the browser's own voice.
 
 Voice: Kokoro-82M (github.com/hexgrad/kokoro, Apache-2.0), run through

@@ -258,3 +258,84 @@ def test_cover_sizes_and_lint(tmp_path):
     assert lint_issue.check_covers(folder) == []
     with Image.open(folder / "covers" / "linkedin-cover.png") as im:
         assert im.size == (1200, 627)
+
+
+SINGLE = """# 3 devices hacked, Google pays $1 billion
+Tech brief for Friday 18 December 2026: the news in one short read
+
+At least 3 security devices were under attack on 17 December 2026. If you run a network, this asks something of you.
+
+**Patch 4 products today.** Attackers are exploiting FortiWeb and Barracuda.
+
+**Google will pay $1 billion** over children's privacy.
+
+**France passed a law on 15 December** covering 15,000 organisations.
+
+## What to do now
+
+- Update your devices.
+- Check admin accounts.
+- Review Family Link.
+
+## Keep learning
+
+Enrol at [themetaxperience.com](https://themetaxperience.com). Enrol at [polytechniccyber.institute](https://polytechniccyber.institute).
+
+## Quick answers
+
+- **Which devices?** FortiWeb and Barracuda, as of 17 December 2026.
+- **How much will Google pay?** $1 billion, under a December 2026 FTC settlement.
+- **Who is covered in France?** More than 15,000 organisations.
+
+## Sources
+
+- [Example A (Site A)](https://example.com/a)
+- [Example B (Site B)](https://example.com/b)
+"""
+
+
+def single_issue(tmp_path, text=SINGLE, name="tech-news-2026-12-18"):
+    from PIL import Image
+    folder = tmp_path / name
+    (folder / "covers").mkdir(parents=True)
+    (folder / "01-core-article.md").write_text(text, encoding="utf-8")
+    for fname, size in lint_issue.COVER_SIZES.items():
+        Image.new("RGB", size).save(folder / "covers" / fname)
+    return folder
+
+
+def test_single_article_issue_is_clean_without_platform_files(tmp_path):
+    errors, warnings = lint_issue.lint_folder(single_issue(tmp_path))
+    assert errors == [], errors
+
+
+def test_single_article_rules(tmp_path):
+    bad = SINGLE.replace("**Google will pay $1 billion**", "**Google will pay a lot**").replace("- Review Family Link.\n", "").replace("- Check admin accounts.\n", "")
+    bad = bad.replace("## What to do now", "## 1. Numbered\n\nText.\n\n## What to do now")
+    errors, _ = lint_issue.lint_folder(single_issue(tmp_path, bad))
+    text = " ".join(errors)
+    assert "numbered" in text and "Google will pay a lot" in text and "What to do now" in text
+
+
+def test_single_article_length_limit(tmp_path):
+    long = SINGLE.replace("Attackers are exploiting FortiWeb and Barracuda.", "Attackers are exploiting FortiWeb and Barracuda. " * 80)
+    errors, _ = lint_issue.lint_folder(single_issue(tmp_path, long))
+    assert any("characters" in e for e in errors)
+
+
+def test_single_article_build_has_one_tab_worth_of_data(tmp_path):
+    folder = single_issue(tmp_path)
+    (folder / "podcast").mkdir()
+    (folder / "podcast" / "full.mp3").write_bytes(b"ID3")
+    issue = build_app.load_issue(folder)
+    assert issue["format"] == "single"
+    assert issue["stories"] == []
+    assert issue["highlights"][0] == "Patch 4 products today"
+    assert "Quick answers" not in issue["social"] and "themetaxperience.com" in issue["social"]
+    assert issue["audio"] == {"full": "audio/2026-12-18/full.mp3", "stories": {}}
+
+
+def test_earlier_issues_keep_platform_format(tmp_path):
+    assert not lint_issue.is_single(tmp_path / "tech-news-2026-12-16-sm")
+    assert lint_issue.is_single(tmp_path / "tech-news-2026-12-18")
+    assert lint_issue.is_single(tmp_path / "tech-news-2026-12-21-sm")

@@ -15,7 +15,7 @@ import re
 import shutil
 from pathlib import Path
 
-from lint_issue import FILES, lint_folder
+from lint_issue import FILES, is_single, lint_folder, social_part
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEDULE = {"days": [1, 3, 5], "hour": 6, "minute": 46, "tz": "Europe/Luxembourg"}
@@ -32,8 +32,8 @@ SITE = {
     "app_url": "https://claude.ai/artifact/XHasVY4NeRA8x8Acev6EpS",
 }
 
-# Pre-rendered podcast audio lives next to each issue as podcast/full.mp3 and
-# podcast/story-N.mp3 (see make_podcast.py). Without it the app reads aloud
+# Pre-rendered podcast audio lives next to each issue as podcast/full.mp3 (and,
+# for issues before 18 December 2026, podcast/story-N.mp3; see make_podcast.py). Without it the app reads aloud
 # with the browser's own speech engine.
 AUDIO_DIR = "podcast"
 
@@ -120,6 +120,15 @@ def split_stories(article: str) -> list[dict]:
             "script": spoken(f"Story {m.group(1)}. {title}.\n\n{body}"),
         })
     return stories
+
+
+def highlights(article: str) -> list[str]:
+    """The bold leads of a single-article issue, used on the cover."""
+    lead = re.split(r"(?m)^## ", article)[0]
+    out = []
+    for m in re.finditer(r"(?m)^\*\*(.+?)\*\*", lead):
+        out.append(m.group(1).strip().rstrip(".:"))
+    return out
 
 
 def full_script(title: str, dek: str, article: str) -> str:
@@ -269,9 +278,13 @@ def load_issue(folder: Path) -> dict:
     linkedin = split_doc(read("linkedin"))
     errors, warnings = lint_folder(folder)
     issue_id = folder.name.removeprefix("tech-news-")
-    stories = split_stories(article_body)
+    single = is_single(folder)
+    stories = [] if single else split_stories(article_body)
     return {
         "id": issue_id,
+        "format": "single" if single else "platforms",
+        "highlights": highlights(article_body) if single else [s["title"] for s in stories],
+        "social": social_part(article_body) if single else "",
         "title": article["heading"],
         "dek": dek,
         "article": article_body,

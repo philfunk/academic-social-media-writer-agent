@@ -1,7 +1,9 @@
 """Check an issue folder against the writing guide.
 
-An issue is a folder named tech-news-YYYY-MM-DD holding five Markdown files
-(see FILES). Usage:
+An issue is a folder named tech-news-YYYY-MM-DD. Up to 17 December 2026 it
+held five Markdown files (see FILES). From 18 December 2026 (SINGLE_FROM) it
+holds one short article, 01-core-article.md, written to be posted on social
+media as it is. Usage:
 
     python scripts/lint_issue.py issues/tech-news-2026-12-11 [more folders]
 
@@ -56,6 +58,10 @@ INLINE_BOLD = re.compile(r"\*\*[^*\n]+\*\*")
 READER_RULES_FROM = "2026-12-16-"
 CTA_SITES = ("themetaxperience.com", "polytechniccyber.institute")
 CTA_FILES = ("article", "linkedin", "substack", "instagram")  # Reddit stays non-promotional
+# From 18 December 2026 (Phil): one compiled article short enough for social
+# media instead of numbered sections and five platform files, and one podcast.
+SINGLE_FROM = "2026-12-18"
+SOCIAL_MAX_CHARS = 3000  # LinkedIn's post limit; the part before "## Quick answers"
 YOU = re.compile(r"\b(you|your|yours)\b", re.I)
 # Answer, search and generative engines (AEO, SEO, GEO) quote short, dated,
 # self-contained answers. Relative time words lose their meaning once quoted.
@@ -147,11 +153,11 @@ def first_sentence(paragraph: str) -> str:
     return (m.group(1) if m else plain).strip()
 
 
-def check_reader_rules(folder: Path) -> list[str]:
+def check_reader_rules(folder: Path, stories: bool = True) -> list[str]:
     """Story openings and the call to action (issues from READER_RULES_FROM)."""
     errors: list[str] = []
     art = folder / FILES["article"]
-    if art.is_file():
+    if art.is_file() and stories:
         text = art.read_text(encoding="utf-8")
         for part in re.split(r"(?m)^(?=## )", text):
             m = re.match(r"## (\d+)\.\s+(.*)", part)
@@ -183,6 +189,62 @@ def check_reader_rules(folder: Path) -> list[str]:
             for site in CTA_SITES:
                 if site not in body:
                     errors.append(f"{FILES[key]}: call to action must mention {site}")
+    return errors
+
+
+def issue_date(folder: Path) -> str:
+    m = re.search(r"\d{4}-\d{2}-\d{2}(?:-[a-z]+)?", folder.name)
+    return m.group() if m else ""
+
+
+def is_single(folder: Path) -> bool:
+    """True for issues written as one short social media article."""
+    return issue_date(folder)[:10] >= SINGLE_FROM
+
+
+def social_part(text: str) -> str:
+    """The article without its title, Quick answers and sources: what gets posted."""
+    body = text.split("\n", 1)[1] if text.startswith("# ") else text
+    return re.split(r"(?m)^## (?:Quick answers|Sources)\s*$|^Sources:\s*$", body)[0].strip()
+
+
+def check_single_article(folder: Path) -> list[str]:
+    """One compiled article that can be posted on social media as it is."""
+    errors: list[str] = []
+    name = FILES["article"]
+    art = folder / name
+    if not art.is_file():
+        return errors
+    text = art.read_text(encoding="utf-8")
+    if re.search(r"(?m)^## \d+\.", text):
+        errors.append(f"{name}: write one compiled article; numbered '## N.' sections are no longer used")
+    social = social_part(text)
+    if len(social) > SOCIAL_MAX_CHARS:
+        errors.append(f"{name}: the post (everything above Quick answers) is {len(social)} characters; cut it to {SOCIAL_MAX_CHARS} so it fits a LinkedIn post")
+    lead = re.split(r"(?m)^## ", social)[0]
+    paras = [p.strip() for p in re.split(r"\n\s*\n", lead) if p.strip()]
+    if paras and not paras[0].startswith("**") and len(paras) > 1 and not re.search(r"[.?!:]$", paras[0]):
+        paras = paras[1:]  # the dek line under the title
+    if not paras:
+        errors.append(f"{name}: missing the opening paragraph")
+        return errors
+    if not re.search(r"\d", first_sentence(paras[0])):
+        errors.append(f"{name}: put a number in the first sentence (a count, amount, date or version)")
+    if not YOU.search(paras[0]):
+        errors.append(f"{name}: the opening paragraph must tell the reader how the news affects them (use 'you')")
+    items = [p for p in paras[1:] if p.startswith("**")]
+    if not 3 <= len(items) <= 7:
+        errors.append(f"{name}: give 3 to 7 news items, each a short paragraph starting with a bold lead, found {len(items)}")
+    for p in items:
+        if not re.search(r"\d", first_sentence(p)):
+            errors.append(f"{name}: news item '{first_sentence(p)[:50]}' needs a number in its first sentence")
+    todo = re.search(r"(?ms)^## What to do now\s*\n(.*?)(?=^## |\Z)", social)
+    n_todo = len(re.findall(r"(?m)^\s*[-*]\s+\S", todo.group(1))) if todo else 0
+    if not 3 <= n_todo <= 6:
+        errors.append(f"{name}: add a '## What to do now' list with 3 to 6 actions, found {n_todo}")
+    for site in CTA_SITES:
+        if site not in social:
+            errors.append(f"{name}: the call to action above Quick answers must mention {site}")
     return errors
 
 
@@ -250,25 +312,33 @@ def check_sources(name: str, text: str) -> list[str]:
 def lint_folder(folder: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
+    single = is_single(folder)
+    files = {"article": FILES["article"]} if single else FILES
     for fname in (FILES["article"], FILES["substack"]):
         if (folder / fname).is_file():
             errors += check_sources(fname, (folder / fname).read_text(encoding="utf-8"))
-    # From 15 December 2026 every issue must carry practical tips for readers.
-    m = re.search(r"\d{4}-\d{2}-\d{2}(?:-[a-z]+)?", folder.name)
+    date = issue_date(folder)
     art = folder / FILES["article"]
-    if m and m.group() >= "2026-12-15" and art.is_file():
-        if not re.search(r"^##\s+Tips", art.read_text(encoding="utf-8"), re.M | re.I):
-            errors.append(f"{FILES['article']}: missing a '## Tips and tricks' section")
-    if m and m.group() >= READER_RULES_FROM:
-        errors += check_reader_rules(folder)
+    if single:
+        errors += check_single_article(folder)
+        errors += check_reader_rules(folder, stories=False)
         errors += check_covers(folder)
         warnings += check_search_hints(folder)
+    else:
+        # From 15 December 2026 every issue must carry practical tips for readers.
+        if date >= "2026-12-15" and art.is_file():
+            if not re.search(r"^##\s+Tips", art.read_text(encoding="utf-8"), re.M | re.I):
+                errors.append(f"{FILES['article']}: missing a '## Tips and tricks' section")
+        if date >= READER_RULES_FROM:
+            errors += check_reader_rules(folder)
+            errors += check_covers(folder)
+            warnings += check_search_hints(folder)
     e, w = check_repeats(folder)
     errors += e
     warnings += w
     if not re.fullmatch(r"tech-news-\d{4}-\d{2}-\d{2}(?:-[a-z]+)?", folder.name):
         errors.append(f"{folder.name}: folder must be named tech-news-YYYY-MM-DD, or tech-news-YYYY-MM-DD-name for an extra edition")
-    for key, filename in FILES.items():
+    for key, filename in files.items():
         path = folder / filename
         if not path.is_file():
             errors.append(f"missing {filename}")

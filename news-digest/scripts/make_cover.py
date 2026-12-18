@@ -107,8 +107,8 @@ def draw_cover(issue: dict, kind: str, logo: Image.Image) -> Image.Image:
     if kind == "instagram":
         y += 30
         sf = font("Medium", 34)
-        for st in issue["stories"][:3]:
-            sl = wrap(d, clean(st["title"]), sf, width - 46)[:2]
+        for item in issue["highlights"][:3]:
+            sl = wrap(d, clean(item), sf, width - 46)[:2]
             if y + len(sl) * 44 > H - pad - 70:
                 break
             d.ellipse([pad, y + 12, pad + 14, y + 26], fill=PINK)

@@ -26,6 +26,14 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
      technology stories through web search (Reuters wire copy is republished by
      outlets such as The Star and listed on Techmeme) and cite the reuters.com
      link where one exists.
+   - Also read these AI and tech news pages (Phil, 18 December 2026):
+     https://techcrunch.com/category/artificial-intelligence/,
+     https://techcrunch.com/latest/,
+     https://www.reuters.com/technology/artificial-intelligence/ (blocked like
+     Reuters Technology, so use web search for the wire copy),
+     https://www.unite.ai/, https://news.mit.edu/topic/artificial-intelligence2,
+     https://www.wired.com/ (blocks automated reading; use web search for its
+     stories) and https://www.technewsworld.com/.
    - Clement Domingo ("SaxX"), French ethical hacker:
      https://fr.linkedin.com/in/clementdomingo. LinkedIn blocks automated
      reading of profiles, so do not log in or work around it. Instead search the
@@ -42,7 +50,7 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
      additions, major breaches, major AI model releases and AI policy or
      regulation, and large outages. Prefer the original source (vendor advisory,
      company blog, regulator) over aggregators.
-4. Filter down to the most important news worldwide. Pick 5 to 8 stories, and
+4. Filter down to the most important news worldwide. Pick 3 to 7 items, and
    rank every candidate by:
    - Reach: how many people, organisations or countries it affects.
    - Urgency: does a reader need to act now (patch, change a setting, check exposure)?
@@ -54,8 +62,12 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    the filter missed something. Drop product launches, funding rounds and
    opinion pieces unless they meet the bar above, and leave out anything that
    only one source reports. Check every number, version and date against the source.
-5. Compile the selected stories from all sources into one article
-   (`01-core-article.md`). When several sources cover the same event, merge them
+5. Compile the selected stories into ONE short article for social media,
+   `01-core-article.md`, following "Format from 18 December 2026" in
+   `WRITING_GUIDE.md`: an opening paragraph, 3 to 7 bold-lead news items, What to
+   do now, Keep learning, Quick answers and Sources, with everything above Quick
+   answers under 3,000 characters. Write no other files. (Issues before 18
+   December 2026 used the layout below.) Earlier layout: When several sources cover the same event, merge them
    into a single story and list every source under it; never run the same event
    twice. Every story ends with a "What to do" line, and the article has a
    "Tips and tricks" section (see `WRITING_GUIDE.md`). Each numbered story
@@ -82,8 +94,9 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    `python news-digest/scripts/get_kokoro.py` (fetches and checks the Kokoro model
    and voices into ~/kokoro if they are not there yet), then
    `KOKORO_MODEL=~/kokoro/kokoro-q8.onnx KOKORO_VOICES=~/kokoro/voices.bin python news-digest/scripts/make_podcast.py <issue folder>`.
-   It writes podcast/full.mp3 and podcast/story-N.mp3. If it fails, carry on; the
-   app falls back to the browser's voice and hides the download buttons.
+   It writes one episode, podcast/full.mp3, which the app shares with its own
+   link. If it fails, carry on; the app falls back to the browser's voice and
+   hides the download buttons.
    When publishing, send index.html plus every audio/<issue id>/*.mp3 and covers/<issue id>/*.png file the
    build copied next to it (publish_files keeps files already on the artifact).
    `python news-digest/scripts/build_app.py --issues /mnt/project-files --out /tmp/tech-brief/index.html`
@@ -93,4 +106,5 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
    file under the working directory first.
 8. Do not publish to the institute website. Phil does that with the button in the app.
 9. Reply in the project thread with the headline, the 3 most important stories
-   in one line each, and the app link.
+   in one line each, the app link and the podcast link
+   (https://claude.ai/artifact/XHasVY4NeRA8x8Acev6EpS#d-YYYY-MM-DD-article-podcast).

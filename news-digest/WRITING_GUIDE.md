@@ -8,6 +8,53 @@ Every issue is written for a busy, smart reader who is not a specialist.
 The goal is that they finish it knowing what happened, why it matters to them,
 and what, if anything, they should do.
 
+## Format from 18 December 2026: one article for social media
+
+Phil asked on 18 December 2026 for the news to be reduced and compiled into
+one article suitable for social media, not five sections, with one podcast
+that can be shared with a link. From that issue on, this section replaces
+"Logical flow of the main article" and "Files and their layout" below, which
+describe the earlier issues. The lint checks it.
+
+An issue is one file, `01-core-article.md`, laid out like this:
+
+```
+# Headline with the two or three biggest numbers
+Tech brief for <weekday> <date>: one-line dek
+
+Opening paragraph: a number in the first sentence, and "you": who this news
+touches and why they should read on.
+
+**Bold lead with a number.** Two or three sentences: what happened, who is
+affected, one fact that matters.
+
+(3 to 7 news items like that, most important first, no headings between them)
+
+## What to do now
+- 3 to 6 concrete actions, one line each
+
+## Keep learning
+Two sentences: themetaxperience.com for extraordinary ways to survive the tech
+revolution and an unfair advantage; polytechniccyber.institute for
+out-of-the-box technology perspectives and learning something new. Both say enrol.
+
+## Quick answers
+- **Question?** Self-contained dated answer. (3 to 6, for search and answer engines)
+
+## Sources
+(A to Z, written by scripts/format_sources.py)
+```
+
+- Everything above `## Quick answers` is the social post. It must stay under
+  3,000 characters (LinkedIn's limit), so it can be pasted as it is into
+  LinkedIn, Facebook, an Instagram caption or Substack Notes. Aim for 1,800 to 2,500.
+- No numbered `## N.` sections and no separate LinkedIn, Substack, Instagram or
+  Reddit files. The app offers "Copy social post" and the two covers.
+- Merge related events into one item (for example, all the devices to patch).
+  Leave out anything only one source reports.
+- One podcast, `podcast/full.mp3`. The app gives it a link that opens the
+  issue at the player, with share buttons.
+
 ## Voice
 
 - Always English, even when the source is French or another language.
