@@ -33,7 +33,9 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
      Reuters Technology, so use web search for the wire copy),
      https://www.unite.ai/, https://news.mit.edu/topic/artificial-intelligence2,
      https://www.wired.com/ (blocks automated reading; use web search for its
-     stories) and https://www.technewsworld.com/.
+     stories), https://www.technewsworld.com/, and for robotics
+     https://www.sciencedaily.com/news/computers_math/robotics/ and
+     https://news.mit.edu/topic/robotics.
    - Clement Domingo ("SaxX"), French ethical hacker:
      https://fr.linkedin.com/in/clementdomingo. LinkedIn blocks automated
      reading of profiles, so do not log in or work around it. Instead search the
@@ -50,7 +52,8 @@ Nothing is ever posted to a social platform. The run produces drafts and the app
      additions, major breaches, major AI model releases and AI policy or
      regulation, and large outages. Prefer the original source (vendor advisory,
      company blog, regulator) over aggregators.
-4. Filter down to the most important news worldwide. Pick 3 to 7 items, and
+4. Filter down to the most valuable news worldwide: only what a reader would
+   regret missing. Pick 3 to 7 items, and
    rank every candidate by:
    - Reach: how many people, organisations or countries it affects.
    - Urgency: does a reader need to act now (patch, change a setting, check exposure)?
