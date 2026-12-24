@@ -116,12 +116,16 @@ body.playing .main{padding-bottom:150px}
 .cover-instagram img{width:min(320px,100%)}
 .cover-linkedin img{width:min(560px,100%)}
 .cover figcaption{display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:260px}
+.headbox{max-width:68ch;margin:4px 0 18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:10px}
+.headbox .hb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.headbox .hb-label{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);min-width:64px}
+.headbox .btns{display:flex;flex-wrap:wrap;gap:6px}
 .endbox{max-width:68ch;margin-top:34px;padding:22px 0 4px;border-top:2px solid var(--ink)}
 .endbox h2{font-size:20px;margin:0 0 12px}
 .endbox h2+.meta{margin:-4px 0 12px}
 .endbox .share-row{margin-bottom:24px}
 .endbox .btns+.share-row{margin-top:10px}
-@media print{.story-tools,.player,.endbox{display:none}}
+@media print{.story-tools,.player,.endbox,.headbox{display:none}}
 </style>
 </head>
 <body>
@@ -286,6 +290,7 @@ function render() {
   const c = it.check, ok = !c.errors.length;
   const probs = [...c.errors, ...c.warnings];
   main.innerHTML = `<p class="date">${esc(fmtDate(it.id))}</p><h1>${esc(it.title)}</h1>${it.dek ? `<p class="dek">${esc(it.dek)}</p>` : ''}
+    ${headBlock(it)}
     <div class="head-actions"><span class="check ${ok ? 'ok' : 'bad'}">${ok ? 'Style check passed: no emojis, dashes, hype words or exclamation marks' : c.errors.length + ' style problem(s) to fix before posting'}</span>
     ${it.news ? `<button class="btn" id="pubOpen" ${ok ? '' : 'disabled title="Fix the style problems first"'}>Publish to institute News</button>` : ''}</div>
     <div id="pubBox"></div>
@@ -395,6 +400,14 @@ function shareLinks(it, st) {
   return `<span class="share">${nets.map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${esc(title)} on ${n}">${n}</a>`).join('')}` +
     `<button type="button" data-copylink="${esc(url)}">Copy link</button>` +
     (navigator.share ? `<button type="button" data-nshare="${esc(JSON.stringify({title, text, url}))}">More</button>` : '') + `</span>`;
+}
+// Under the headline: the podcast player and the share buttons, so readers can listen or share before scrolling.
+function headBlock(it) {
+  const pod = it.audio && it.audio.full;
+  return `<section class="headbox" aria-label="Listen and share">
+    ${pod ? `<div class="hb-row"><span class="hb-label">Podcast</span><span class="btns">${listenBtn(it, 0, 'Listen to this issue')}${dlBtn(it, 0, 'Download MP3')}<button type="button" class="listen ghost" data-copylink="${esc(podcastUrl(it))}">Copy podcast link</button></span></div>` : ''}
+    <div class="hb-row"><span class="hb-label">Share</span>${shareLinks(it, null)}</div>
+  </section>`;
 }
 // One podcast per issue with its own link: it opens this issue at the player.
 function podcastUrl(it) { return (SITE.app_url || location.href.split('#')[0]) + `#d-${it.id}-article-podcast`; }

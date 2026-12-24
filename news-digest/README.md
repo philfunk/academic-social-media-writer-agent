@@ -30,7 +30,7 @@ the pattern of [sharingbuttons.io](https://github.com/mxstbr/sharingbuttons.io)
 tracking scripts load. The link points to the story inside the public app, or
 to the institute post once the issue is published there.
 
-Share links sit once at the end of each article. "Listen as podcast" reads a story aloud, and "Listen to the whole issue" reads
+Right under each headline sit the podcast player (Listen, Download MP3, Copy podcast link) and the social share buttons; the same share links appear again at the end of the article. "Listen as podcast" reads a story aloud, and "Listen to the whole issue" reads
 everything except the source list. The player has pause, back, skip, speed and
 voice controls. If the issue folder has pre-rendered audio
 (`podcast/full.mp3`; issues before 18 December 2026 also have `podcast/story-N.mp3`), the app plays that. Each issue's podcast has its own share link, `#d-<issue>-article-podcast`, which opens the issue at the player. Otherwise it

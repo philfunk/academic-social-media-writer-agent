@@ -53,7 +53,9 @@ out-of-the-box technology perspectives and learning something new. Both say enro
 - Merge related events into one item (for example, all the devices to patch).
   Leave out anything only one source reports.
 - One podcast, `podcast/full.mp3`. The app gives it a link that opens the
-  issue at the player, with share buttons.
+  issue at the player, with share buttons. The app shows the podcast player
+  and the social share buttons right under the headline (Phil, 24 December
+  2026), so every issue must have its podcast recorded before publishing.
 
 ## Voice
 
