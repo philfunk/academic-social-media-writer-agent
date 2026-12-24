@@ -65,6 +65,9 @@ def test_news_post_is_plain_text_and_safely_quoted():
     assert "link (https://x.org)" in sql
     # The text contains $pci0$, so the quoting tag must move on to one that does not occur.
     assert "$pci1$" in sql and "ON CONFLICT (slug) DO NOTHING" in sql
+    assert "podcast_url" not in sql
+    with_pod = build_app.news_post("2026-12-11", "T", article, "S", "https://e.org/#d-2026-12-11-article-podcast")
+    assert "podcast_url" in with_pod["insert_sql"] and "#d-2026-12-11-article-podcast" in with_pod["insert_sql"]
 
 
 def test_slug_cuts_on_a_word_boundary():

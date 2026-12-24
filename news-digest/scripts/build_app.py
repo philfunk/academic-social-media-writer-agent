@@ -181,7 +181,7 @@ def strip_draft_footer(markdown: str) -> str:
     return markdown
 
 
-def news_post(issue_id: str, title: str, article: str, summary: str = "") -> dict:
+def news_post(issue_id: str, title: str, article: str, summary: str = "", podcast_url: str = "") -> dict:
     """Everything needed to publish an issue to the institute News page."""
     paras = to_plain_paragraphs(strip_draft_footer(article))
     excerpt = summary or next((p for p in paras if len(p) >= 80), paras[0] if paras else title)
@@ -192,10 +192,14 @@ def news_post(issue_id: str, title: str, article: str, summary: str = "") -> dic
     words = len(body.split())
     slug = f"tech-brief-{issue_id}-{slugify(title, 60)}"
     minutes = max(1, round(words / 230))
+    # podcast_url makes the site show "Listen to the podcast" under the headline.
+    cols, vals = "slug, title, excerpt, body, published_at, minutes_to_read", (
+        f"{sql_literal(slug)}, {sql_literal(title)}, {sql_literal(excerpt)}, {sql_literal(body)}, now(), {minutes}")
+    if podcast_url:
+        cols, vals = cols + ", podcast_url", vals + f", {sql_literal(podcast_url)}"
     insert = (
-        "INSERT INTO public.posts (slug, title, excerpt, body, published_at, minutes_to_read) VALUES ("
-        f"{sql_literal(slug)}, {sql_literal(title)}, {sql_literal(excerpt)}, {sql_literal(body)}, now(), {minutes}"
-        ") ON CONFLICT (slug) DO NOTHING RETURNING slug, published_at;"
+        f"INSERT INTO public.posts ({cols}) VALUES ({vals})"
+        " ON CONFLICT (slug) DO NOTHING RETURNING slug, published_at;"
     )
     check = f"SELECT slug, published_at FROM public.posts WHERE slug = {sql_literal(slug)};"
     return {
@@ -304,7 +308,9 @@ def load_issue(folder: Path) -> dict:
         "reddit": parse_reddit(read("reddit")),
         "check": {"errors": errors, "warnings": warnings},
         "news": news_post(folder.name.removeprefix("tech-news-"), article["heading"], article_body,
-                          suggested(substack["notes"], "subtitle")),
+                          suggested(substack["notes"], "subtitle"),
+                          f'{SITE["app_url"]}#d-{folder.name.removeprefix("tech-news-")}-article-podcast'
+                          if (folder / "podcast" / "full.mp3").exists() else ""),
     }
 
 
